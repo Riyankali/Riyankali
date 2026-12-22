@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reel marker — Imtiyaz Qureshi · KSPL S03 M45</title>
+<style>
+  :root {
+    --ink: #0a0c0b; --ink-2: #141816; --line: #262c29;
+    --lime: #d6ff3e; --chalk: #f5f7f4; --grey: #96a09a;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--ink); color: var(--chalk);
+    font: 15px/1.5 "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+  header {
+    display: flex; align-items: baseline; gap: 16px; flex-wrap: wrap;
+    padding: 18px 22px; border-bottom: 1px solid var(--line);
+  }
+  h1 { font-size: 17px; margin: 0; letter-spacing: .02em; font-weight: 700; }
+  h1 span { color: var(--lime); }
+  .meta { color: var(--grey); font-size: 13px; }
+  main { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(340px, 1fr); gap: 0; }
+  @media (max-width: 980px) { main { grid-template-columns: 1fr; } }
+  .left { padding: 18px 22px; border-right: 1px solid var(--line); min-width: 0; }
+  .right { padding: 18px 22px; min-width: 0; }
+  .frame { position: relative; width: 100%; aspect-ratio: 16/9; background: #000;
+           border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+  #player, .frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+  .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 14px; }
+  .clock {
+    font-variant-numeric: tabular-nums; font-size: 30px; font-weight: 700;
+    letter-spacing: .01em; color: var(--lime); padding: 6px 2px; min-width: 190px;
+  }
+  .inout { font-variant-numeric: tabular-nums; font-size: 13px; color: var(--grey); }
+  .inout b { color: var(--chalk); font-weight: 600; }
+  button {
+    font: inherit; font-weight: 600; font-size: 13px; color: var(--chalk);
+    background: var(--ink-2); border: 1px solid var(--line); border-radius: 7px;
+    padding: 8px 13px; cursor: pointer;
+  }
+  button:hover { border-color: #3a423e; }
+  button.primary { background: var(--lime); color: var(--ink); border-color: var(--lime); }
+  button.ghost { background: transparent; }
+  button.danger:hover { border-color: #6b2a26; color: #ff8b84; }
+  input[type=text] {
+    font: inherit; color: var(--chalk); background: var(--ink-2);
+    border: 1px solid var(--line); border-radius: 7px; padding: 8px 11px; min-width: 0;
+  }
+  input[type=text]:focus { outline: 2px solid rgba(214,255,62,.35); outline-offset: 1px; }
+  .hint { color: var(--grey); font-size: 12.5px; margin-top: 12px; }
+  kbd {
+    background: var(--ink-2); border: 1px solid var(--line); border-bottom-width: 2px;
+    border-radius: 5px; padding: 1px 6px; font: 600 11.5px/1.6 ui-monospace, Menlo, monospace;
+    color: var(--chalk);
+  }
+  h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .14em;
+       color: var(--grey); margin: 0 0 10px; font-weight: 700; }
+  .shots { display: flex; flex-direction: column; gap: 6px; }
+  .shot {
+    display: grid; grid-template-columns: 26px 1fr auto; gap: 10px; align-items: center;
+    background: var(--ink-2); border: 1px solid var(--line); border-radius: 8px;
+    padding: 8px 10px; font-size: 13px;
+  }
+  .shot .n { color: var(--grey); font-variant-numeric: tabular-nums; }
+  .shot .tc { font-variant-numeric: tabular-nums; }
+  .shot .tc small { color: var(--grey); }
+  .shot .lab { color: var(--grey); }
+  .shot .lab b { color: var(--chalk); font-weight: 600; }
+  .shot.flash { animation: flash .7s ease-out; }
+  @keyframes flash { from { background: rgba(214,255,62,.22); } to { background: var(--ink-2); } }
+  .empty { color: var(--grey); font-size: 13px; padding: 14px 0; }
+  .export { margin-top: 16px; border-top: 1px solid var(--line); padding-top: 16px; }
+  .total { font-size: 13px; color: var(--grey); margin-bottom: 10px; }
+  .total b { color: var(--chalk); font-variant-numeric: tabular-nums; }
+  .warn { color: #ffb4ad; }
+  .ok { color: var(--lime); }
+  pre {
+    margin: 12px 0 0; padding: 12px; background: #060807; border: 1px solid var(--line);
+    border-radius: 8px; font: 12px/1.6 ui-monospace, Menlo, monospace; color: #c8d2cc;
+    max-height: 190px; overflow: auto; white-space: pre-wrap; word-break: break-all;
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>Reel marker <span>·</span> Imtiyaz Qureshi — KSPL S03, Match 45</h1>
+  <div class="meta">Mark in/out while the match plays, then export <code>cutlist.txt</code></div>
+</header>
+
+<main>
+  <section class="left">
+    <div class="frame"><div id="player"></div></div>
+
+    <div class="row">
+      <div class="clock" id="clock">00:00:00.000</div>
+      <div class="inout" id="inout">in <b>—</b> · out <b>—</b></div>
+      <div style="flex:1"></div>
+      <button id="btn-in" class="primary" title="Mark in (I)">Mark in <kbd>I</kbd></button>
+      <button id="btn-out" title="Mark out (O)">Mark out <kbd>O</kbd></button>
+    </div>
+
+    <div class="row">
+      <input type="text" id="label" placeholder="Shot label — e.g. Lofted six over long-on" style="flex:1">
+      <button data-preset="Pull through midwicket" class="ghost">Pull</button>
+      <button data-preset="Driven through covers" class="ghost">Cover drive</button>
+      <button data-preset="Six over long-on" class="ghost">Six</button>
+      <button data-preset="Wicket" class="ghost">Wicket</button>
+    </div>
+
+    <div class="row">
+      <button id="btn-play" class="ghost">Play / pause <kbd>Space</kbd></button>
+      <button id="btn-back" class="ghost">−5s <kbd>←</kbd></button>
+      <button id="btn-fwd" class="ghost">+5s <kbd>→</kbd></button>
+      <button id="btn-clear" class="ghost danger">Clear all</button>
+    </div>
+
+    <p class="hint">
+      Scrub to a delivery, hit <kbd>I</kbd> as the bowler starts, <kbd>O</kbd> when the ball is dead,
+      type the label, press <kbd>Enter</kbd>. Repeat for 8–12 shots. <kbd>Backspace</kbd> removes the last one.
+      Everything is saved in this browser as you go.
+    </p>
+  </section>
+
+  <section class="right">
+    <h2>Shots <span id="count">(0)</span></h2>
+    <div class="shots" id="shots"><div class="empty">No shots yet — mark one with <kbd>I</kbd> then <kbd>O</kbd>.</div></div>
+
+    <div class="export">
+      <div class="total" id="total"></div>
+      <div class="row">
+        <button id="btn-download" class="primary">Download cutlist.txt</button>
+        <button id="btn-copy" class="ghost">Copy</button>
+      </div>
+      <pre id="preview"></pre>
+    </div>
+  </section>
+</main>
+
+<script>
+const VIDEO_ID = "RcTgSilpN2Q";
+const STORE = "reel-marker-kspl-m45";
+const TITLE_LEN = 2.2, END_LEN = 2.0, XFADE = 0.25;
+
+let player = null, timer = null;
+let inPoint = null;
+let shots = [];
+
+const el = (id) => document.getElementById(id);
+const fmt = (s) => {
+  s = Math.max(0, s);
+  const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60);
+  const sec = Math.floor(s % 60), ms = Math.round((s - Math.floor(s)) * 1000);
+  return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:` +
+         `${String(sec).padStart(2, "0")}.${String(ms).padStart(3, "0")}`;
+};
+
+/* ---------- player ---------- */
+function onYouTubeIframeAPIReady() {
+  player = new YT.Player("player", {
+    videoId: VIDEO_ID,
+    playerVars: { rel: 0, modestbranding: 1, playsinline: 1 },
+    events: {
+      onReady: () => { timer = setInterval(tick, 100); },
+      onStateChange: () => {}
+    }
+  });
+}
+window.onYouTubeIframeAPIReady = onYouTubeIframeAPIReady;
+
+const script = document.createElement("script");
+script.src = "https://www.youtube.com/iframe_api";
+document.head.appendChild(script);
+
+function now() { return player && player.getCurrentTime ? player.getCurrentTime() : 0; }
+function seek(t) { if (player && player.seekTo) player.seekTo(Math.max(0, t), true); }
+function toggle() {
+  if (!player) return;
+  const s = player.getPlayerState && player.getPlayerState();
+  if (s === 1) player.pauseVideo(); else player.playVideo();
+}
+
+function tick() {
+  el("clock").textContent = fmt(now());
+}
+
+/* ---------- marking ---------- */
+function setIn() {
+  inPoint = now();
+  renderInOut();
+  flash(el("btn-in"));
+}
+function setOut() {
+  const t = now();
+  if (inPoint === null) { setIn(); return; }
+  if (t - inPoint < 0.8) {
+    alert("That shot is under a second — pick a longer window (in at the bowler's run-up, out after the shot).");
+    return;
+  }
+  addShot({ start: inPoint, end: t, label: el("label").value.trim(), slow: false });
+  inPoint = null;
+  el("label").value = "";
+  renderInOut();
+}
+function addShot(shot) {
+  shots.push(shot);
+  save();
+  render();
+  const nodes = document.querySelectorAll(".shot");
+  const last = nodes[nodes.length - 1];
+  if (last) last.classList.add("flash");
+}
+
+function renderInOut() {
+  el("inout").innerHTML = `in <b>${inPoint === null ? "—" : fmt(inPoint)}</b> · ` +
+                          `out <b>${inPoint === null ? "—" : fmt(now())}</b>`;
+}
+
+/* ---------- table ---------- */
+function render() {
+  const box = el("shots");
+  el("count").textContent = `(${shots.length})`;
+  if (!shots.length) {
+    box.innerHTML = `<div class="empty">No shots yet — mark one with <kbd>I</kbd> then <kbd>O</kbd>.</div>`;
+    el("total").textContent = "";
+    el("preview").textContent = "";
+    return;
+  }
+  box.innerHTML = shots.map((s, i) => {
+    const d = (s.end - s.start) * (s.slow ? 2 : 1);
+    return `<div class="shot">
+      <div class="n">${String(i + 1).padStart(2, "0")}</div>
+      <div class="tc">${fmt(s.start)} → ${fmt(s.end)}
+        <small>· ${d.toFixed(2)}s${s.slow ? " · slow" : ""}</small>
+        <div class="lab">${s.label ? "<b>" + escapeHtml(s.label) + "</b>" : "<i>no label</i>"}</div>
+      </div>
+      <div style="display:flex;gap:6px">
+        <button class="ghost" onclick="seekTo(${i})" title="Preview from in-point">▶</button>
+        <button class="ghost" onclick="toggleSlow(${i})" title="Toggle half speed">${s.slow ? "½×" : "1×"}</button>
+        <button class="ghost danger" onclick="removeShot(${i})" title="Delete">✕</button>
+      </div>
+    </div>`;
+  }).join("");
+
+  const shotsTotal = shots.reduce((a, s) => a + (s.end - s.start) * (s.slow ? 2 : 1), 0);
+  const reel = shotsTotal + TITLE_LEN + END_LEN - XFADE * (shots.length + 1);
+  const cls = shotsTotal + TITLE_LEN > 90 ? "warn" : "ok";
+  const note = shotsTotal + TITLE_LEN > 90 ? " — over 90s, drop a shot" : " — good length";
+  el("total").innerHTML = `shots <b>${shotsTotal.toFixed(1)}s</b> · ` +
+    `reel <b class="${cls}">${reel.toFixed(1)}s</b><span class="${cls}">${note}</span>`;
+  el("preview").textContent = cutlistText();
+}
+
+function escapeHtml(s) {
+  return s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+}
+window.seekTo = (i) => { seek(shots[i].start); player.playVideo(); };
+window.toggleSlow = (i) => { shots[i].slow = !shots[i].slow; save(); render(); };
+window.removeShot = (i) => { shots.splice(i, 1); save(); render(); };
+
+/* ---------- export ---------- */
+function cutlistText() {
+  const head =
+`# Imtiyaz Qureshi — batting reel cut-list
+# Source: https://www.youtube.com/live/${VIDEO_ID}  (KSPL Season 03, Match 45, 02:44:12)
+# Generated by tools/mark_reel.html
+#
+# start-end | label | flags     (flags: slow=0.5, zoom=1.2, mute)
+`;
+  const lines = shots.map((s) => {
+    const flags = s.slow ? " | slow=0.5" : "";
+    return `${fmt(s.start)}-${fmt(s.end)} | ${s.label || ""}${flags}`;
+  });
+  return head + lines.join("\n") + "\n";
+}
+function download() {
+  const blob = new Blob([cutlistText()], { type: "text/plain" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "cutlist.txt";
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+
+/* ---------- persistence ---------- */
+function save() {
+  try { localStorage.setItem(STORE, JSON.stringify(shots)); } catch (e) {}
+}
+function load() {
+  try {
+    const raw = localStorage.getItem(STORE);
+    if (raw) shots = JSON.parse(raw);
+  } catch (e) { shots = []; }
+}
+
+/* ---------- wiring ---------- */
+el("btn-in").onclick = setIn;
+el("btn-out").onclick = setOut;
+el("btn-play").onclick = toggle;
+el("btn-back").onclick = () => seek(now() - 5);
+el("btn-fwd").onclick = () => seek(now() + 5);
+el("btn-download").onclick = download;
+el("btn-copy").onclick = async () => {
+  try { await navigator.clipboard.writeText(cutlistText()); flash(el("btn-copy")); }
+  catch (e) { el("preview").focus(); }
+};
+el("btn-clear").onclick = () => {
+  if (shots.length && confirm("Delete all marked shots?")) { shots = []; save(); render(); }
+};
+document.querySelectorAll("[data-preset]").forEach((b) => {
+  b.onclick = () => { el("label").value = b.dataset.preset; el("label").focus(); };
+});
+
+function flash(node) {
+  node.style.transition = "background .2s";
+  node.style.background = "rgba(214,255,62,.28)";
+  setTimeout(() => { node.style.background = ""; }, 180);
+}
+
+document.addEventListener("keydown", (e) => {
+  const typing = /^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName);
+  if (typing && e.key === "Enter") {
+    if (inPoint !== null) setOut();     // finish the shot from the label field
+    document.activeElement.blur();
+    return;
+  }
+  if (typing) return;
+  switch (e.key.toLowerCase()) {
+    case "i": setIn(); break;
+    case "o": setOut(); break;
+    case " ": e.preventDefault(); toggle(); break;
+    case "arrowleft": e.preventDefault(); seek(now() - 5); break;
+    case "arrowright": e.preventDefault(); seek(now() + 5); break;
+    case "backspace": if (shots.length) { shots.pop(); save(); render(); } break;
+    case "enter": el("label").focus(); break;
+  }
+});
+
+load();
+render();
+setInterval(renderInOut, 200);
+</script>
+</body>
+</html>

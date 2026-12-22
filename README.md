@@ -10,7 +10,26 @@ plus **one match file you supply**, because this workspace has no route to YouTu
 
 ---
 
-## Two ways to get the finished reel
+## Step 1 — mark his shots (the only manual part, ~5 minutes)
+
+Open **`tools/mark_reel.html`** — it plays the stream and writes your cut-list for you.
+Either use the live preview, or serve it locally where YouTube is reachable:
+
+```bash
+python -m http.server 8000 --directory tools
+# then open http://localhost:8000/mark_reel.html
+```
+
+* `I` marks the in-point, `O` marks the out-point, `Enter` jumps to the label box, `Space`
+  plays/pauses, `←`/`→` nudge 5s, `Backspace` deletes the last shot.
+* Each shot gets a ½× toggle (exports as `slow=0.5`) and a preview button.
+* It shows a running total and warns when the reel passes 90 seconds.
+* **Download cutlist.txt** when you're done — that file drops straight into the renderer, or paste
+  it here and I'll take it from there.
+
+Marks are saved in the browser as you go, so a refresh won't lose them.
+
+## Step 2 — render
 
 **A. Render it here.** Upload the match file into this repo (e.g. `footage/match.mp4`), fill in
 timestamps in [`cutlist.txt`](cutlist.txt), and the reel renders in one command:
@@ -50,6 +69,7 @@ Add `--dry-run` to print every ffmpeg command without encoding anything.
 | `graphics/lower_third.png` | Transparent name strip, animated in for the first shot. |
 | `graphics/end_16x9.jpg`, `end_9x16.jpg` | End cards. |
 | `cutlist.txt` | The edit decision list — this is the only file you edit per reel. |
+| `tools/mark_reel.html` | Timestamp marker: plays the stream, exports `cutlist.txt` in the right format. |
 | `captions.md` | Ready-to-paste titles, descriptions and hashtags for each platform. |
 | `assets/fonts/` | Anton, Bebas Neue, Inter (SIL Open Font License, see `OFL-LICENSE.txt`). |
 
