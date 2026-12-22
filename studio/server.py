@@ -51,7 +51,7 @@ VIDEO_TYPES = {".mp4", ".mov", ".mkv", ".webm", ".m4v", ".ts", ".flv"}
 CSP = ("default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
        "font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; media-src 'self' blob:; connect-src 'self'; "
        "frame-src https://player.twitch.tv https://www.youtube-nocookie.com https://player.kick.com; "
-       "frame-ancestors 'none'; base-uri 'self'; form-action 'self' https://accounts.google.com")
+       f"frame-ancestors {config.FRAME_ANCESTORS}; base-uri 'self'; form-action 'self' https://accounts.google.com")
 
 
 BOOT = f"{int(time.time()) % 100000:x}"     # part of every sync token, so pages reload their data after a restart
@@ -229,9 +229,11 @@ class Gate:
                         unchanged = True
                         message["status"] = 304
                         h[:] = [(k, v) for k, v in h if k.lower() not in (b"content-length", b"content-type", b"content-encoding")]
-                h += [(b"x-content-type-options", b"nosniff"), (b"x-frame-options", b"DENY"),
+                h += [(b"x-content-type-options", b"nosniff"),
                       (b"referrer-policy", b"strict-origin-when-cross-origin"), (b"content-security-policy", CSP.encode()),
                       (b"permissions-policy", b"camera=(), microphone=(), geolocation=()")]
+                if config.FRAME_ANCESTORS == "'none'":      # no x-frame-options when a page is allowed to embed us
+                    h.append((b"x-frame-options", b"DENY"))
                 if config.HTTPS:
                     h.append((b"strict-transport-security", b"max-age=31536000; includeSubDomains"))
                 if path.startswith("/api/"):

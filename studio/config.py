@@ -181,6 +181,10 @@ HOST = env("PEAKCUT_HOST", "127.0.0.1")
 PORT = int(env("PEAKCUT_PORT") or "8765")
 PUBLIC_URL = (env("PEAKCUT_PUBLIC_URL") or f"http://127.0.0.1:{PORT}").rstrip("/")   # e.g. https://peakcut.com
 HTTPS = PUBLIC_URL.startswith("https://")
+# Who may show PeakCut inside a frame. "none" (the default) keeps the dashboard from being framed at all. Set it to
+# the addresses of the sites that embed it (space separated), e.g. PEAKCUT_FRAME_ANCESTORS="https://tools.example.com"
+# when you put the dashboard inside another page or an editor preview.
+FRAME_ANCESTORS = env("PEAKCUT_FRAME_ANCESTORS", "'none'").strip() or "'none'"
 SESSION_DAYS = int(env("PEAKCUT_SESSION_DAYS", "30"))
 # Accounts are off by default: PeakCut opens straight into the dashboard, with no sign-in, which is what you want
 # on your own computer. On a server that other people can reach, set PEAKCUT_ACCOUNTS=1: everyone then signs up
