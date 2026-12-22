@@ -1,0 +1,4 @@
+# graphics
+Pillow>=10.0
+# bundles a static ffmpeg build when the system has none
+imageio-ffmpeg>=0.5

@@ -1,0 +1,15 @@
+# virtualenv / caches
+.venv/
+__pycache__/
+*.pyc
+
+# footage and renders stay out of git
+footage/
+out/
+*.mp4
+*.mov
+*.mkv
+reel-*/
+
+# OS noise
+.DS_Store

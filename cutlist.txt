@@ -1,0 +1,33 @@
+# Imtiyaz Qureshi — batting reel / cut-list
+#
+# Source: "Yogashree Raichur Kings VS CMM Lions Haveri | KSPL SEASON 03 2026 |
+#          Match 45 | Day 16"  —  https://www.youtube.com/live/RcTgSilpN2Q
+# Length: 02:44:12
+#
+# HOW TO USE
+#   1. Replace the example lines below with real moments. One shot per line:
+#         start-end | label | flags
+#      start/end are timecodes IN THE SOURCE FILE:  HH:MM:SS  or  HH:MM:SS.mmm
+#   2. Flags (optional, any order):
+#         slow=0.5    half speed (audio follows)
+#         zoom=1.2    punch in 20% on that shot
+#         mute        drop source audio for that shot
+#   3. Check it before encoding:   python scripts/reel.py --video footage/match.mp4 \
+#                                       --cutlist cutlist.txt --out out/reel.mp4 --dry-run
+#   4. Render:                     ^ same, without --dry-run
+#
+# AIM FOR 8-12 SHOTS / 60-90 SECONDS.  If the reel runs long, drop the weakest single,
+# not the celebration. Keep the first shot his best-looking one — it decides whether
+# anyone watches the rest.
+#
+# ---------------------------------------------------------------------------
+# EXAMPLE (placeholders — these timestamps are NOT his innings, replace them all)
+# ---------------------------------------------------------------------------
+01:12:34.000-01:12:39.500 | First ball, left alone outside off
+01:12:41.000-01:12:45.800 | Driven through the covers for four
+01:12:52.000-01:12:56.400 | Lofted straight down the ground | slow=0.5
+01:13:03.000-01:13:07.200 | Pulled to the midwicket fence
+01:13:14.000-01:13:18.000 | Quick single, sharp calling
+01:13:22.000-01:13:26.500 | Late cut past point | zoom=1.2
+01:13:33.000-01:13:38.000 | Six over long-on | slow=0.5
+01:13:44.000-01:13:48.000 | Winning runs / celebration
