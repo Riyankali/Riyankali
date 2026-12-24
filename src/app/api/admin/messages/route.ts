@@ -6,7 +6,7 @@ import { listMessages, handleOwnerMessage, sendMessage } from '@/lib/whatsapp';
 import { getSettings, setOwnerWhatsApp, setSettingRow } from '@/lib/settings';
 import { generateVerificationCode, logActivity } from '@/lib/auth';
 import { sweepExpiredWithNotification } from '@/lib/workflow';
-import { clientIp, normalizeWhatsappNumber, safeJson } from '@/lib/utils';
+import { clientIp, digitsOnly, normalizeWhatsappNumber, safeJson } from '@/lib/utils';
 import { E } from '@/lib/emoji';
 
 export const dynamic = 'force-dynamic';
@@ -87,8 +87,10 @@ export async function POST(req: Request) {
       return json(result);
     }
     case 'owner_number_request': {
-      const number = normalizeWhatsappNumber(data.number);
-      if (!/^\d{10,15}$/.test(number)) return error('Enter a valid international number.');
+      // Store exactly what the owner typed (digits only); every comparison and
+      // the actual send normalise to E.164 internally.
+      const number = digitsOnly(data.number);
+      if (!/^\d{10,15}$/.test(number)) return error('Enter a valid phone number (10-15 digits).');
       const code = generateVerificationCode();
       await setSettingRow(
         'owner_change',
@@ -104,7 +106,7 @@ export async function POST(req: Request) {
         '',
         'If you did not request this, ignore this message.',
       ].join('\n');
-      await sendMessage({ to: number, type: 'owner_verification', body: message });
+      await sendMessage({ to: normalizeWhatsappNumber(number), type: 'owner_verification', body: message });
       await logActivity(auth.user!.id, 'OWNER_NUMBER_REQUEST', `Requested change to ${number}`, null);
       return json({
         ok: true,

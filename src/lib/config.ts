@@ -7,6 +7,10 @@ function env(key: string, fallback = ''): string {
   return process.env[key] ?? fallback;
 }
 
+function digitsOnly(value: string): string {
+  return value.replace(/\D/g, '');
+}
+
 export const config = {
   nodeEnv: env('NODE_ENV', 'development'),
   isProd: env('NODE_ENV') === 'production',
@@ -14,6 +18,8 @@ export const config = {
   sessionSecret: env('SESSION_SECRET', 'gully-turf-dev-secret-change-me'),
   sessionCookieName: 'gt_admin_session',
   sessionTtlHours: 12,
+  /** Authorised owner WhatsApp number, exactly as configured (digits only). */
+  ownerWhatsappNumber: digitsOnly(env('OWNER_WHATSAPP_NUMBER', '919353397662')),
 
   db: {
     driver: env('DATABASE_DRIVER', 'sqlite').toLowerCase() as 'sqlite' | 'postgres',

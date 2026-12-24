@@ -69,6 +69,12 @@ const STATUS_META: Record<StatusData['status'], { label: string; className: stri
   },
 };
 
+/** 10-digit Indian mobile numbers are stored as typed; wa.me needs E.164. */
+function toE164(raw: string): string {
+  const d = raw.replace(/\D/g, '');
+  return /^\d{10}$/.test(d) ? '91' + d : d;
+}
+
 function StatusBody() {
   const [id, setId] = useState('');
   const [mobile, setMobile] = useState('');
@@ -248,7 +254,7 @@ function StatusBody() {
               <Printer className="h-4 w-4" /> Printable receipt
             </a>
             <a
-              href={`https://wa.me/${ownerNumber.replace(/\D/g, '')}?text=${encodeURIComponent(`Hi Gully Turf! I need help with booking ${data.id}.`)}`}
+              href={`https://wa.me/${toE164(ownerNumber)}?text=${encodeURIComponent(`Hi Gully Turf! I need help with booking ${data.id}.`)}`}
               target="_blank"
               rel="noopener noreferrer"
               className="btn-ghost btn-sm"

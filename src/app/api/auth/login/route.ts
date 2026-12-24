@@ -1,5 +1,5 @@
 import { cookies } from 'next/headers';
-import { checkOrigin, error, json, limit, parseJson } from '@/lib/api';
+import { checkOrigin, error, isSecureRequest, json, limit, parseJson } from '@/lib/api';
 import { config } from '@/lib/config';
 import { login, requestMeta } from '@/lib/auth';
 
@@ -23,7 +23,7 @@ export async function POST(req: Request) {
   cookies().set(config.sessionCookieName, result.token, {
     httpOnly: true,
     sameSite: 'lax',
-    secure: config.isProd,
+    secure: isSecureRequest(req),
     path: '/',
     maxAge: config.sessionTtlHours * 60 * 60,
   });

@@ -11,7 +11,7 @@ import {
   Timer,
 } from 'lucide-react';
 import { Badge, Btn, Card, Empty, Field, PageTitle, Spinner, inputCls } from './ui';
-import { cn } from '@/lib/utils';
+import { cn, formatPhoneDisplay } from '@/lib/utils';
 
 type MessageRow = Record<string, unknown>;
 
@@ -85,7 +85,7 @@ export function WhatsAppTab() {
   async function requestOwnerChange() {
     const data = await post({ action: 'owner_number_request', number: newNumber });
     if (data?.ok) {
-      setNotice(`Code sent to +${newNumber}.${data.devCode ? ` (local mode code: ${data.devCode})` : ''}`);
+      setNotice(`Code sent to ${formatPhoneDisplay(newNumber)}.${data.devCode ? ` (local mode code: ${data.devCode})` : ''}`);
       setPending({ number: newNumber });
     }
   }
@@ -147,7 +147,9 @@ export function WhatsAppTab() {
             <Phone className="h-4 w-4 text-turf-bright" />
             <h3 className="font-display text-base font-bold text-white">Owner number</h3>
           </div>
-          <p className="mt-2 font-display text-2xl font-extrabold text-white">+{ownerNumber}</p>
+          <p className="mt-2 font-display text-2xl font-extrabold text-white">
+            {formatPhoneDisplay(ownerNumber)}
+          </p>
           <p className="mt-1 text-xs text-white/40">Only this number can approve or reject.</p>
         </Card>
 
@@ -177,7 +179,7 @@ export function WhatsAppTab() {
           </p>
           <div className="mt-4 grid gap-3">
             <Field label="From (WhatsApp number)">
-              <input className={inputCls} value={simFrom} onChange={(e) => setSimFrom(e.target.value)} placeholder="919353397662" />
+              <input className={inputCls} value={simFrom} onChange={(e) => setSimFrom(e.target.value)} placeholder="9353397662" />
             </Field>
             <Field label="Message">
               <input

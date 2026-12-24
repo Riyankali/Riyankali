@@ -38,7 +38,7 @@ export async function GET() {
       whatsapp_configured: config.whatsapp.configured,
       payments: config.razorpay.configured ? 'live' : 'test',
       email_configured: config.email.configured,
-      owner_number: getOwnerNumber(),
+      owner_number: await getOwnerNumber(),
     },
   });
 }

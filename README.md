@@ -91,7 +91,7 @@ Change this immediately from **Settings → Change password**.
 
 1. Book a slot on `/booking` (choose *Pay at Turf* for the simplest path).
 2. Sign in at `/admin` → **WhatsApp** tab → *Owner command simulator*.
-3. Send `DONE GKL1001` from `919353397662`. The booking becomes **CONFIRMED**, the customer
+3. Send `DONE GKL1001` from `9353397662`. The booking becomes **CONFIRMED**, the customer
    confirmation appears in the message log, and the status page shows the confirmed slot.
 4. Try `REJECT GKL1002`, `STATUS GKL1001`, an unknown ID, a command without an ID, and a
    command from a different number — each is handled safely.
@@ -115,7 +115,7 @@ the app runs fully without keys.
 | `WHATSAPP_PHONE_NUMBER_ID` | Meta phone number ID |
 | `WHATSAPP_APP_SECRET` | Used to verify `X-Hub-Signature-256` |
 | `WHATSAPP_VERIFY_TOKEN` | Webhook `hub.verify_token` |
-| `OWNER_WHATSAPP_NUMBER` | Authorised owner number (E.164 digits, default `919353397662`) |
+| `OWNER_WHATSAPP_NUMBER` | Authorised owner number (digits only, default `9353397662`). 10-digit Indian numbers are converted to `+91…` automatically for sending and matching. |
 | `RAZORPAY_KEY_ID` / `RAZORPAY_KEY_SECRET` | Razorpay keys |
 | `RAZORPAY_WEBHOOK_SECRET` | Verifies incoming Razorpay webhooks |
 | `RESEND_API_KEY` | Optional transactional email (password resets) |

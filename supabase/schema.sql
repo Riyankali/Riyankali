@@ -245,7 +245,8 @@ insert into public.turf_settings (key, value, updated_at, updated_by) values
   ('pricing',  '{"morning":350,"night":550}', now(), 'system'),
   ('timing',   '{"morning_start":"05:00","morning_end":"12:00","night_start":"16:00","night_end":"00:00","slot_duration_minutes":60,"slot_interval_minutes":60}', now(), 'system'),
   ('booking',  '{"max_days_ahead":30,"pending_expiry_minutes":20,"min_players":1,"max_players":22,"require_players":true,"allow_past_day_booking":false}', now(), 'system'),
-  ('owner',    '{"whatsapp_number":"919353397662"}', now(), 'system'),
+  -- Owner number exactly as configured via OWNER_WHATSAPP_NUMBER (digits only).
+  ('owner',    '{"whatsapp_number":"9353397662"}', now(), 'system'),
   ('business', '{"name":"GULLY TURF GKL","tagline":"Play. Practice. Perform.","phone":"+91 93533 97662","phone_raw":"919353397662","instagram":"gullyturf.gkl01","instagram_url":"https://instagram.com/gullyturf.gkl01","address_line1":"Opposite G. H Function Hall","address_line2":"Hyderabad Road, Gurmitkal","address_line3":"Karnataka","city":"Gurmitkal","pincode":"585214","maps_query":"G. H Function Hall, Hyderabad Road, Gurmitkal, Karnataka 585214","maps_embed_url":"https://www.google.com/maps?q=G.%20H%20Function%20Hall%2C%20Hyderabad%20Road%2C%20Gurmitkal%2C%20Karnataka%20585214&output=embed","email":"bookings@gullyturf.in"}', now(), 'system'),
   ('payment',  '{"online_enabled":true,"pay_at_turf_enabled":true,"currency":"INR","test_mode":true}', now(), 'system'),
   ('notifications','{"customer_confirmation_enabled":true,"customer_rejection_enabled":true,"owner_notification_enabled":true,"expiry_notification_enabled":true,"expiry_minutes_before":15}', now(), 'system')

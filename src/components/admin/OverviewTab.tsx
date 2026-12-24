@@ -13,7 +13,7 @@ import {
   XCircle,
 } from 'lucide-react';
 import { Badge, Card, Empty, PageTitle, Spinner, Stat } from './ui';
-import { formatTime12, inr, todayYmd } from '@/lib/utils';
+import { formatPhoneDisplay, formatTime12, inr, todayYmd } from '@/lib/utils';
 
 interface Dashboard {
   stats: {
@@ -196,12 +196,7 @@ export function OverviewTab({ onNavigate }: { onNavigate: (tab: string) => void 
             {
               name: 'Owner WhatsApp',
               ok: true,
-              detail: (() => {
-                const raw = String(data.integrations.owner_number ?? '');
-                return /^\d{12}$/.test(raw)
-                  ? `+${raw.slice(0, 2)} ${raw.slice(2)}`
-                  : 'Not set';
-              })(),
+              detail: formatPhoneDisplay(String(data.integrations.owner_number ?? '')),
               icon: <Phone className="h-4 w-4" />,
               tab: 'whatsapp',
             },

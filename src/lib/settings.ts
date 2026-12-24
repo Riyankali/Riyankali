@@ -3,6 +3,7 @@
 // ============================================================================
 import { getDb } from './db';
 import { DEFAULT_SETTINGS } from './db/schema';
+import { config } from './config';
 import type { Settings } from './types';
 import { safeJson, nowIso } from './utils';
 
@@ -102,5 +103,5 @@ export async function setSettingRow(
 
 export async function getOwnerNumber(): Promise<string> {
   const settings = await getSettings();
-  return settings.owner.whatsapp_number || '919353397662';
+  return settings.owner.whatsapp_number || config.ownerWhatsappNumber;
 }

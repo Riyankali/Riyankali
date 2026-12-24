@@ -162,6 +162,14 @@ export function normalizeWhatsappNumber(raw: string): string {
   return d;
 }
 
+/** Human-friendly display for a stored phone/WhatsApp number. */
+export function formatPhoneDisplay(raw: string): string {
+  const d = digitsOnly(raw);
+  if (/^[6-9]\d{9}$/.test(d)) return `+91 ${d.slice(0, 5)} ${d.slice(5)}`;
+  if (/^91[6-9]\d{9}$/.test(d)) return `+91 ${d.slice(2, 7)} ${d.slice(7)}`;
+  return d ? `+${d}` : 'Not set';
+}
+
 export function maskMobile(raw: string): string {
   const d = digitsOnly(raw);
   if (d.length < 6) return d;

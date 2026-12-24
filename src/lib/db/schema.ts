@@ -186,7 +186,7 @@ export const DEFAULT_SETTINGS = {
     require_players: true,
     allow_past_day_booking: false,
   },
-  owner: { whatsapp_number: '919353397662' },
+  owner: { whatsapp_number: config.ownerWhatsappNumber },
   business: {
     name: 'GULLY TURF GKL',
     tagline: 'Play. Practice. Perform.',

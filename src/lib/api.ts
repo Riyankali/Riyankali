@@ -21,6 +21,19 @@ export async function requireAdmin(): Promise<
   return { user };
 }
 
+/**
+ * Whether the current request was served over HTTPS. The session cookie is
+ * marked Secure only in that case — otherwise a local http:// preview would
+ * silently drop the cookie and login would appear to do nothing.
+ */
+export function isSecureRequest(req: Request): boolean {
+  const proto =
+    req.headers.get('x-forwarded-proto') ??
+    req.headers.get('x-forwarded-ssl') ??
+    (req.url.startsWith('https:') ? 'https' : 'http');
+  return String(proto).split(',')[0].trim() === 'https';
+}
+
 export function checkOrigin(req: Request): NextResponse | null {
   if (!isSafeOrigin(req)) return error('Invalid request origin.', 403);
   return null;
