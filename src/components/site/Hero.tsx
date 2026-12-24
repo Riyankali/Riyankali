@@ -15,16 +15,37 @@ const MARQUEE = [
   'GURMITKAL',
 ];
 
-export function Hero({ morningPrice, nightPrice }: { morningPrice: number; nightPrice: number }) {
+export function Hero({
+  morningPrice,
+  nightPrice,
+  videoUrl,
+}: {
+  morningPrice: number;
+  nightPrice: number;
+  videoUrl?: string | null;
+}) {
   return (
     <section id="home" className="relative flex min-h-[100svh] flex-col overflow-hidden">
       {/* backdrop */}
       <div className="absolute inset-0">
-        <img
-          src="/images/hero-turf.jpg"
-          alt="Floodlit artificial cricket turf at Gully Turf GKL"
-          className="h-full w-full object-cover opacity-70"
-        />
+        {videoUrl ? (
+          <video
+            src={videoUrl}
+            autoPlay
+            muted
+            loop
+            playsInline
+            poster="/images/hero-turf.jpg"
+            aria-label="Floodlit artificial cricket turf at Gully Turf GKL"
+            className="h-full w-full object-cover opacity-70"
+          />
+        ) : (
+          <img
+            src="/images/hero-turf.jpg"
+            alt="Floodlit artificial cricket turf at Gully Turf GKL"
+            className="h-full w-full object-cover opacity-70"
+          />
+        )}
         <div className="absolute inset-0 bg-gradient-to-b from-turf-black/70 via-turf-black/55 to-turf-black" />
         <div className="hero-vignette absolute inset-0" />
         <div className="grid-overlay absolute inset-0 opacity-60" />

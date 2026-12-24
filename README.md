@@ -152,6 +152,8 @@ the app runs fully without keys.
 
 - **Vercel**: import the repo, set the environment variables, deploy. No extra config needed.
 - **Docker/Node host**: `npm run build && npm run start` (Node 22+ required).
+- **Hero video**: drop a compressed `turf.mp4` into `public/videos/` and the home hero
+  automatically loops it; without the file the hero uses the floodlit turf photo.
 - **Ground hours**: the turf closes at **12:00 AM (midnight)** — the last night slot starts at
   11:00 PM and ends at 12:00 AM. Change `night_end` in **Settings → Operating hours** if you
   want a different closing time. Slot duration is fixed at exactly 1 hour.
