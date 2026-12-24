@@ -76,6 +76,17 @@ function StatusBody() {
   const [error, setError] = useState<string | null>(null);
   const [data, setData] = useState<StatusData | null>(null);
   const [showHistory, setShowHistory] = useState(false);
+  const [ownerNumber, setOwnerNumber] = useState('919353397662');
+
+  useEffect(() => {
+    fetch('/api/settings/public')
+      .then((r) => r.json())
+      .then((json) => {
+        const num = json?.whatsapp?.owner_number;
+        if (typeof num === 'string' && num) setOwnerNumber(num);
+      })
+      .catch(() => {});
+  }, []);
 
   async function lookup(bookingId: string, phone: string) {
     setLoading(true);
@@ -237,7 +248,7 @@ function StatusBody() {
               <Printer className="h-4 w-4" /> Printable receipt
             </a>
             <a
-              href={`https://wa.me/919353397662?text=${encodeURIComponent(`Hi Gully Turf! I need help with booking ${data.id}.`)}`}
+              href={`https://wa.me/${ownerNumber.replace(/\D/g, '')}?text=${encodeURIComponent(`Hi Gully Turf! I need help with booking ${data.id}.`)}`}
               target="_blank"
               rel="noopener noreferrer"
               className="btn-ghost btn-sm"

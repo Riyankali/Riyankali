@@ -72,7 +72,15 @@ export function buildCustomerConfirmation(b: Booking): string {
     `${E.alarm} Ending Time: ${formatTime12(b.end_time)}`,
     `${E.hourglass} Duration: 1 Hour`,
     `${E.money} Total Amount: ₹${b.amount}`,
-    `${E.card} Payment Status: ${b.payment_status === 'PAID' ? 'Paid' : 'Pay at Turf'}`,
+    `${E.card} Payment Status: ${
+      b.payment_status === 'PAID'
+        ? 'Paid online'
+        : b.payment_status === 'REFUNDED'
+          ? 'Refunded'
+          : b.payment_method === 'online'
+            ? 'Online payment pending'
+            : 'Pay at Turf'
+    }`,
     '',
     `${E.pin} Location:`,
     '',
@@ -456,13 +464,20 @@ export async function handleOwnerMessage(
   if (command === 'DONE' || command === 'APPROVE' || command === 'CONFIRM' || command === 'YES') {
     const { approveBooking } = await import('./bookings');
     const result = await approveBooking(booking.id, 'owner_whatsapp', from);
+    if (result.reason === 'already_confirmed') {
+      return {
+        handled: true,
+        action: 'STATUS',
+        bookingId: booking.id,
+        duplicate: true,
+        reply: `${E.info} Booking ${booking.id} is already CONFIRMED. No changes made.`,
+      };
+    }
     if (!result.ok) {
       const message =
-        result.reason === 'already_confirmed'
-          ? `${E.info} Booking ${booking.id} is already CONFIRMED. No changes made.`
-          : result.reason === 'slot_taken'
-            ? `${E.warning} Booking ${booking.id} could not be confirmed because the slot is now taken by another booking.`
-            : `${E.warning} Booking ${booking.id} is ${booking.status} and cannot be approved.`;
+        result.reason === 'slot_taken'
+          ? `${E.warning} Booking ${booking.id} could not be confirmed because the slot is now taken by another booking.`
+          : `${E.warning} Booking ${booking.id} is ${booking.status} and cannot be approved.`;
       return { handled: true, action: 'STATUS', bookingId: booking.id, reply: message };
     }
     const fresh = result.booking!;
@@ -472,7 +487,6 @@ export async function handleOwnerMessage(
       handled: true,
       action: 'APPROVED',
       bookingId: booking.id,
-      duplicate: result.reason === 'already_confirmed',
       reply: buildOwnerAck(fresh, 'APPROVED'),
     };
   }
@@ -480,6 +494,15 @@ export async function handleOwnerMessage(
   if (command === 'REJECT' || command === 'CANCEL' || command === 'NO') {
     const { rejectBooking } = await import('./bookings');
     const result = await rejectBooking(booking.id, 'owner_whatsapp', from, reason);
+    if (result.reason === 'already_rejected') {
+      return {
+        handled: true,
+        action: 'STATUS',
+        bookingId: booking.id,
+        duplicate: true,
+        reply: `${E.info} Booking ${booking.id} is already REJECTED. No changes made.`,
+      };
+    }
     if (!result.ok) {
       return {
         handled: true,

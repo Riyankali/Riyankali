@@ -196,7 +196,12 @@ export function OverviewTab({ onNavigate }: { onNavigate: (tab: string) => void 
             {
               name: 'Owner WhatsApp',
               ok: true,
-              detail: '+91 93533 97662',
+              detail: (() => {
+                const raw = String(data.integrations.owner_number ?? '');
+                return /^\d{12}$/.test(raw)
+                  ? `+${raw.slice(0, 2)} ${raw.slice(2)}`
+                  : 'Not set';
+              })(),
               icon: <Phone className="h-4 w-4" />,
               tab: 'whatsapp',
             },

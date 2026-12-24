@@ -4,6 +4,7 @@ import { getSlotsForDate } from '@/lib/slots';
 import { listMessages } from '@/lib/whatsapp';
 import { getDb } from '@/lib/db';
 import { config } from '@/lib/config';
+import { getOwnerNumber } from '@/lib/settings';
 import { todayYmd } from '@/lib/utils';
 import { sweepExpiredWithNotification } from '@/lib/workflow';
 
@@ -37,6 +38,7 @@ export async function GET() {
       whatsapp_configured: config.whatsapp.configured,
       payments: config.razorpay.configured ? 'live' : 'test',
       email_configured: config.email.configured,
+      owner_number: getOwnerNumber(),
     },
   });
 }

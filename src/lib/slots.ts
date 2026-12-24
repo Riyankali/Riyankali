@@ -17,8 +17,12 @@ import {
   timeInRange,
   timeToMinutes,
   todayYmd,
-  uid,
 } from './utils';
+
+/** Deterministic slot id so a page loaded earlier still resolves after a restart. */
+export function slotIdFor(date: string, startTime: string): string {
+  return 'slot_' + date.replace(/-/g, '') + '_' + startTime.replace(':', '');
+}
 
 export function priceForTime(settings: Settings, startTime: string): number {
   const t = settings.timing;
@@ -70,7 +74,7 @@ export async function ensureSlotsForDate(date: string): Promise<void> {
       `INSERT INTO time_slots (id, slot_date, start_time, end_time, is_blocked, source, created_at, updated_at)
        VALUES (?, ?, ?, ?, 0, 'auto', ?, ?)
        ON CONFLICT(slot_date, start_time) DO NOTHING`,
-      [uid('slot_'), date, slot.start, slot.end, now, now],
+      [slotIdFor(date, slot.start), date, slot.start, slot.end, now, now],
     );
   }
 }
@@ -194,10 +198,11 @@ export async function addManualSlot(
   ]);
   if (existing) return { ok: false, error: 'A slot already exists at this time.' };
   const now = nowIso();
-  const id = uid('slot_');
+  const id = slotIdFor(date, start);
   await db.run(
     `INSERT INTO time_slots (id, slot_date, start_time, end_time, is_blocked, source, created_at, updated_at)
-     VALUES (?, ?, ?, ?, 0, 'manual', ?, ?)`,
+     VALUES (?, ?, ?, ?, 0, 'manual', ?, ?)
+     ON CONFLICT(slot_date, start_time) DO NOTHING`,
     [id, date, start, end, now, now],
   );
   return { ok: true, slot: (await getSlotById(id)) ?? undefined };

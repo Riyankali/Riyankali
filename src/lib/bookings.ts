@@ -122,9 +122,17 @@ export async function createBooking(input: CreateBookingInput): Promise<CreateBo
 
   await ensureSlotsForDate(input.date);
   const slots = await getSlotsForDate(input.date);
-  const slot = input.slotId
-    ? slots.find((s) => s.id === input.slotId)
-    : slots.find((s) => s.start_time === input.startTime);
+  // Resolve by slot id, then fall back to the start time so a page that was
+  // loaded before a restart/DB reset (different generated ids) still works.
+  let slot = input.slotId ? slots.find((s) => s.id === input.slotId) : undefined;
+  if (!slot && input.startTime) slot = slots.find((s) => s.start_time === input.startTime);
+  if (!slot && input.slotId) {
+    const match = input.slotId.match(/(\d{4})(\d{2})(\d{2})_(\d{2})(\d{2})/);
+    if (match) {
+      const time = `${match[4]}:${match[5]}`;
+      slot = slots.find((s) => s.start_time === time);
+    }
+  }
   if (!slot) {
     return { ok: false, error: 'This slot is not available. Please pick another time.', code: 'slot_missing' };
   }
@@ -320,7 +328,13 @@ export async function getCustomerBookings(mobile: string): Promise<Booking[]> {
 
 export interface TransitionResult {
   ok: boolean;
-  reason?: 'not_found' | 'not_pending' | 'already_confirmed' | 'slot_taken' | 'invalid';
+  reason?:
+    | 'not_found'
+    | 'not_pending'
+    | 'already_confirmed'
+    | 'already_rejected'
+    | 'slot_taken'
+    | 'invalid';
   booking?: Booking;
 }
 
@@ -388,7 +402,9 @@ export async function rejectBooking(
   const result = await db.withTransaction(async (tx) => {
     const booking = await tx.get<Booking>('SELECT * FROM bookings WHERE id = ?', [id]);
     if (!booking) return { ok: false as const, reason: 'not_found' as const };
-    if (booking.status === 'REJECTED') return { ok: true as const, booking };
+    if (booking.status === 'REJECTED') {
+      return { ok: true as const, reason: 'already_rejected' as const, booking };
+    }
     if (booking.status === 'CANCELLED' || booking.status === 'EXPIRED') {
       return { ok: false as const, reason: 'not_pending' as const, booking };
     }

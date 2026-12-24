@@ -249,6 +249,21 @@ export async function applySchema(db: Db): Promise<void> {
 
   const now = new Date().toISOString();
 
+  // Migrate legacy randomly-generated slot ids to the deterministic
+  // slot_YYYYMMDD_HHMM form so a slot id survives restarts / DB resets.
+  // (bookings reference date + start_time, never the slot id, so this is safe.)
+  const legacySlots = await db.all<{ id: string; slot_date: string; start_time: string }>(
+    'SELECT id, slot_date, start_time FROM time_slots',
+  );
+  for (const row of legacySlots) {
+    const target =
+      'slot_' + row.slot_date.replace(/-/g, '') + '_' + row.start_time.replace(':', '');
+    if (target === row.id) continue;
+    const clash = await db.get('SELECT id FROM time_slots WHERE id = ?', [target]);
+    if (clash) continue;
+    await db.run('UPDATE time_slots SET id = ? WHERE id = ?', [target, row.id]);
+  }
+
   // Seed the default admin (idempotent).
   const existing = await db.get('SELECT id FROM admin_users WHERE username = ?', [
     config.bootstrapAdmin.username,

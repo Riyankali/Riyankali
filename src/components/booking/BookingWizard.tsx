@@ -148,6 +148,40 @@ export function BookingWizard({ settings, today }: { settings: Settings; today: 
     setStep(next);
   }
 
+  /** Re-check live availability right before the summary so a slot taken in the
+   *  meantime is caught here instead of failing the submit. */
+  async function goToSummary() {
+    if (!slot) return;
+    setError(null);
+    try {
+      const res = await fetch(`/api/slots?date=${date}`);
+      const data = await res.json();
+      if (data.ok) {
+        setSlots(data.slots);
+        const fresh = data.slots.find(
+          (s: SlotAvailability) => s.id === slot.id || s.start_time === slot.start_time,
+        );
+        if (fresh) {
+          setSlot(fresh);
+          if (!fresh.available) {
+            setError(
+              fresh.reason === 'blocked'
+                ? 'This slot was just blocked by the turf. Please pick another time.'
+                : fresh.reason === 'booked'
+                  ? 'Sorry, this slot was just booked by someone else. Please pick another time.'
+                  : 'This slot is no longer available. Please pick another time.',
+            );
+            setStep('slot');
+            return;
+          }
+        }
+      }
+    } catch {
+      /* fall through to the summary; the server re-validates on submit */
+    }
+    setStep('summary');
+  }
+
   async function submit() {
     if (!slot || !detailsValid || submitting) return;
     setSubmitting(true);
@@ -159,6 +193,7 @@ export function BookingWizard({ settings, today }: { settings: Settings; today: 
         body: JSON.stringify({
           date,
           slotId: slot.id,
+          startTime: slot.start_time,
           name: form.name.trim(),
           mobile: form.mobile.trim(),
           email: form.email.trim() || null,
@@ -501,7 +536,7 @@ export function BookingWizard({ settings, today }: { settings: Settings; today: 
                 <button onClick={() => goTo('details')} className="btn-ghost btn-sm">
                   <ArrowLeft className="h-4 w-4" /> Details
                 </button>
-                <button onClick={() => goTo('summary')} className="btn-primary">
+                <button onClick={goToSummary} className="btn-primary">
                   Review booking <ArrowRight className="h-4 w-4" />
                 </button>
               </div>
