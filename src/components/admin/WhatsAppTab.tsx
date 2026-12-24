@@ -5,6 +5,7 @@ import {
   MessageCircle,
   Phone,
   RefreshCw,
+  Save,
   Send,
   ShieldCheck,
   TerminalSquare,
@@ -35,6 +36,13 @@ export function WhatsAppTab() {
   const [notice, setNotice] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
+  const [conn, setConn] = useState<Record<string, unknown> | null>(null);
+  const [token, setToken] = useState('');
+  const [phoneId, setPhoneId] = useState('');
+  const [appSecret, setAppSecret] = useState('');
+  const [provider, setProvider] = useState('auto');
+  const [connMsg, setConnMsg] = useState<{ kind: 'ok' | 'err'; text: string } | null>(null);
+
   const load = useCallback(async () => {
     setLoading(true);
     const res = await fetch('/api/admin/messages?limit=100');
@@ -48,6 +56,11 @@ export function WhatsAppTab() {
     if (settings.ok) {
       setOwnerNumber(settings.settings.owner.whatsapp_number);
       setSimFrom(settings.settings.owner.whatsapp_number);
+    }
+    const wa = await fetch('/api/admin/whatsapp').then((r) => r.json());
+    if (wa.ok) {
+      setConn(wa);
+      setProvider(String(wa.provider || 'auto'));
     }
     setLoading(false);
   }, []);
@@ -100,6 +113,29 @@ export function WhatsAppTab() {
     }
   }
 
+  async function postConnection(body: Record<string, unknown>) {
+    setBusy(true);
+    setConnMsg(null);
+    try {
+      const res = await fetch('/api/admin/whatsapp', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      });
+      const data = await res.json();
+      setConnMsg({
+        kind: res.ok && data.ok ? 'ok' : 'err',
+        text: res.ok && data.ok
+          ? String(data.message || 'Done.')
+          : String(data.error || 'Action failed.'),
+      });
+      if (data?.mode) setConn((c) => ({ ...(c ?? {}), ...data }));
+      return data;
+    } finally {
+      setBusy(false);
+    }
+  }
+
   const filtered = messages.filter((m) => {
     if (statusFilter !== 'ALL' && m.status !== statusFilter) return false;
     if (search) {
@@ -126,6 +162,80 @@ export function WhatsAppTab() {
         }
       />
 
+      <Card className="mb-5 border-amber-400/40 bg-amber-400/5">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h3 className="flex items-center gap-2 font-display text-lg font-bold text-white">
+              <ShieldCheck className="h-4 w-4 text-turf-bright" /> WhatsApp connection
+            </h3>
+            <p className="mt-1 max-w-2xl text-xs leading-relaxed text-white/60">
+              {conn && conn.configured
+                ? 'Connected — booking notifications, owner approvals and customer confirmations are sent as real WhatsApp messages through the Meta Cloud API.'
+                : 'Not connected. Add your Meta WhatsApp Business Cloud API credentials below to send real messages to the owner number. Without them the app runs in local simulation mode and messages are only recorded in the log.'}
+            </p>
+          </div>
+          <Badge status={conn?.configured ? 'CONFIRMED' : 'PENDING'} />
+        </div>
+
+        <div className="mt-4 grid gap-3 lg:grid-cols-2">
+          <Field label="Provider">
+            <select className={inputCls} value={provider} onChange={(e) => setProvider(e.target.value)}>
+              <option value="auto" className="bg-black">auto — use credentials when available</option>
+              <option value="meta" className="bg-black">meta — always real WhatsApp</option>
+              <option value="local" className="bg-black">local — simulation only</option>
+            </select>
+          </Field>
+          <Field label="Access token">
+            <input
+              className={inputCls}
+              type="password"
+              value={token}
+              onChange={(e) => setToken(e.target.value)}
+              placeholder={
+                conn?.hasAccessToken
+                  ? 'saved — type to replace'
+                  : 'EAAx... (System User access token)'
+              }
+            />
+          </Field>
+          <Field label="Phone number ID">
+            <input
+              className={inputCls}
+              value={phoneId}
+              onChange={(e) => setPhoneId(e.target.value)}
+              placeholder={conn?.hasPhoneNumberId ? 'saved — type to replace' : '104912345678901'}
+            />
+          </Field>
+          <Field label="App secret (used to verify webhook signatures)">
+            <input
+              className={inputCls}
+              type="password"
+              value={appSecret}
+              onChange={(e) => setAppSecret(e.target.value)}
+              placeholder={conn?.hasAppSecret ? 'saved — type to replace' : 'Optional in local mode'}
+            />
+          </Field>
+        </div>
+
+        <div className="mt-4 flex flex-wrap gap-2">
+          <Btn onClick={() => void postConnection({ action: 'save', accessToken: token, phoneNumberId: phoneId, appSecret, provider })} disabled={busy}>
+            <Save className="h-4 w-4" /> Save credentials
+          </Btn>
+          <Btn variant="subtle" onClick={() => void postConnection({ action: 'verify' })} disabled={busy}>
+            <RefreshCw className="h-4 w-4" /> Verify connection
+          </Btn>
+          <Btn variant="ghost" onClick={() => void postConnection({ action: 'test' })} disabled={busy}>
+            <Send className="h-4 w-4" /> Send test to owner
+          </Btn>
+        </div>
+
+        {connMsg && (
+          <p className={cn('mt-3 text-xs', connMsg.kind === 'ok' ? 'text-turf-neon' : 'text-rose-300')}>
+            {connMsg.text}
+          </p>
+        )}
+      </Card>
+
       <div className="mb-5 grid gap-4 lg:grid-cols-3">
         <Card className={cn(mode === 'meta' ? 'border-turf-green/50' : 'border-amber-400/40')}>
           <div className="flex items-center gap-2">
@@ -135,7 +245,7 @@ export function WhatsAppTab() {
           <p className="mt-2 text-sm text-white/70">
             {mode === 'meta'
               ? 'Meta WhatsApp Business Cloud API — live messages.'
-              : 'Local simulation — messages are recorded in the database and shown below. No real SMS/WhatsApp is sent.'}
+              : 'Local simulation — messages are recorded in the database and shown below. No real WhatsApp is sent. Fill in the connection details above to go live.'}
           </p>
           <p className="mt-2 text-xs text-white/40">
             Webhook: <code className="text-turf-bright">/api/whatsapp/webhook</code>

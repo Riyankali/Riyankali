@@ -1,6 +1,7 @@
 import { createHmac } from 'crypto';
 import { error, json } from '@/lib/api';
 import { config } from '@/lib/config';
+import { getWhatsappRuntime } from '@/lib/settings';
 import { handleOwnerMessage, sendMessage } from '@/lib/whatsapp';
 import { normalizeWhatsappNumber } from '@/lib/utils';
 
@@ -8,20 +9,20 @@ export const dynamic = 'force-dynamic';
 
 /** Meta WhatsApp Business Cloud API webhook verification (GET). */
 export async function GET(req: Request) {
+  const wa = await getWhatsappRuntime();
   const url = new URL(req.url);
   const mode = url.searchParams.get('hub.mode');
   const token = url.searchParams.get('hub.verify_token');
   const challenge = url.searchParams.get('hub.challenge');
-  if (mode === 'subscribe' && token === config.whatsapp.verifyToken) {
+  if (mode === 'subscribe' && token === wa.verifyToken) {
     return new Response(challenge ?? 'ok', { status: 200 });
   }
   return error('Invalid verification token.', 403);
 }
 
-function verifyMetaSignature(raw: string, signature: string | null): boolean {
-  if (!signature) return false;
-  if (!config.whatsapp.appSecret) return false;
-  const expected = createHmac('sha256', config.whatsapp.appSecret).update(raw).digest('hex');
+function verifyMetaSignature(raw: string, signature: string | null, appSecret: string): boolean {
+  if (!signature || !appSecret) return false;
+  const expected = createHmac('sha256', appSecret).update(raw).digest('hex');
   const a = Buffer.from(expected);
   const b = Buffer.from(signature.replace(/^sha256=/, ''));
   return a.length === b.length && a.equals(b);
@@ -30,9 +31,10 @@ function verifyMetaSignature(raw: string, signature: string | null): boolean {
 /** Meta webhook (POST) or local simulator ingress. */
 export async function POST(req: Request) {
   const raw = await req.text();
+  const wa = await getWhatsappRuntime();
 
-  if (config.whatsapp.mode === 'meta') {
-    if (!verifyMetaSignature(raw, req.headers.get('x-hub-signature-256'))) {
+  if (wa.mode === 'meta') {
+    if (!verifyMetaSignature(raw, req.headers.get('x-hub-signature-256'), wa.appSecret)) {
       return error('Invalid webhook signature.', 401);
     }
     let payload: {

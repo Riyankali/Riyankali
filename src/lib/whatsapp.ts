@@ -8,7 +8,7 @@
 // ============================================================================
 import { getDb } from './db';
 import { config } from './config';
-import { getSettings } from './settings';
+import { getSettings, getWhatsappRuntime } from './settings';
 import { E } from './emoji';
 import type { Booking, WhatsAppMessage } from './types';
 import {
@@ -209,7 +209,7 @@ export async function recordMessage(input: SendInput): Promise<WhatsAppMessage> 
       input.to,
       input.type,
       input.body,
-      config.whatsapp.mode,
+      (await getWhatsappRuntime()).mode,
       now,
     ],
   );
@@ -219,7 +219,8 @@ export async function recordMessage(input: SendInput): Promise<WhatsAppMessage> 
 
 export async function deliverMessage(message: WhatsAppMessage): Promise<WhatsAppMessage> {
   const db = await getDb();
-  if (config.whatsapp.mode === 'local') {
+  const wa = await getWhatsappRuntime();
+  if (wa.mode === 'local') {
     await db.run(
       `UPDATE whatsapp_messages SET status = 'simulated', sent_at = ? WHERE id = ?`,
       [nowIso(), message.id],
@@ -231,11 +232,11 @@ export async function deliverMessage(message: WhatsAppMessage): Promise<WhatsApp
   }
 
   try {
-    const url = `https://graph.facebook.com/${config.whatsapp.apiVersion}/${config.whatsapp.phoneNumberId}/messages`;
+    const url = `https://graph.facebook.com/${wa.apiVersion}/${wa.phoneNumberId}/messages`;
     const res = await fetch(url, {
       method: 'POST',
       headers: {
-        Authorization: `Bearer ${config.whatsapp.accessToken}`,
+        Authorization: `Bearer ${wa.accessToken}`,
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
@@ -260,9 +261,10 @@ export async function deliverMessage(message: WhatsAppMessage): Promise<WhatsApp
       [nowIso(), data.messages?.[0]?.id ?? null, message.id],
     );
   } catch (err) {
+    const reason = err instanceof Error ? err.message : String(err);
     await db.run(
       `UPDATE whatsapp_messages SET status = 'failed', error = ?, provider = 'meta' WHERE id = ?`,
-      [err instanceof Error ? err.message : String(err), message.id],
+      [reason === 'fetch failed' ? 'Could not reach the Meta API (network error).' : reason, message.id],
     );
   }
   const row = await db.get<WhatsAppMessage>('SELECT * FROM whatsapp_messages WHERE id = ?', [
@@ -414,7 +416,7 @@ export async function handleOwnerMessage(
     `INSERT INTO whatsapp_messages
        (id, booking_id, direction, recipient, message_type, body, status, provider, created_at)
      VALUES (?, NULL, 'inbound', ?, 'owner_command', ?, 'simulated', ?, ?)`,
-    [uid('wa_'), from, text, config.whatsapp.mode, nowIso()],
+    [uid('wa_'), from, text, (await getWhatsappRuntime()).mode, nowIso()],
   );
 
   if (!from || from !== owner) {

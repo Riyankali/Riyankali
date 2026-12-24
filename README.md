@@ -87,6 +87,11 @@ password: GullyTurf@2024
 
 Change this immediately from **Settings → Change password**.
 
+Login works on any host the app is opened from (`localhost`, `127.0.0.1`, a LAN address or a
+preview URL) — the session cookie is only marked `Secure` when the page itself was served over
+HTTPS. Requests from a *different* origin are rejected with `Invalid request origin.`, so make
+sure the browser address bar matches the origin the API is called from.
+
 **Test the full workflow without credentials**
 
 1. Book a slot on `/booking` (choose *Pay at Turf* for the simplest path).
@@ -130,6 +135,18 @@ the app runs fully without keys.
 5. Set `WHATSAPP_PROVIDER=meta`.
 6. The owner replies `DONE GKL1001` / `REJECT GKL1001` to the business number; the webhook
    verifies the signature and the sender number before changing anything.
+
+**You do not need to edit `.env.local` for WhatsApp.** Sign in at `/admin`, open the
+**WhatsApp** tab and use the **WhatsApp connection** panel: paste the access token, phone
+number ID and app secret, then **Save credentials** → **Verify connection** → **Send test to
+owner**. The values are stored in the database and override the environment variables. Until
+the credentials are saved the app runs in local simulation mode, which records every message
+in the **Message log** so the full workflow can be rehearsed without sending anything.
+
+> Real WhatsApp delivery requires a Meta Business app with a verified phone number. The
+> sandbox used for development cannot reach `graph.facebook.com`, so **Verify connection**
+> reports a network error there; on a normal host it returns the live number and quality
+> rating.
 
 ### Razorpay setup
 1. Create a Razorpay account → Settings → API keys → copy key ID/secret.

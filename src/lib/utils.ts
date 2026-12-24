@@ -1,16 +1,31 @@
 // ============================================================================
 // GULLY TURF GKL - Shared helpers (safe for client + server)
 // ============================================================================
-import { createHash, randomBytes, randomInt } from 'crypto';
-
+// This module must stay free of Node built-ins: it is imported by client
+// components, and pulling `crypto` into the browser bundle adds a large
+// polyfill for functions the browser never calls.
 export const TZ = 'Asia/Kolkata';
 
 export function cn(...parts: Array<string | false | null | undefined>): string {
   return parts.filter(Boolean).join(' ');
 }
 
+function randomHex(bytes: number): string {
+  const c = globalThis.crypto;
+  if (c && typeof c.getRandomValues === 'function') {
+    const arr = new Uint8Array(bytes);
+    c.getRandomValues(arr);
+    return Array.from(arr, (b) => b.toString(16).padStart(2, '0')).join('');
+  }
+  let out = '';
+  for (let i = 0; i < bytes * 2; i++) {
+    out += Math.floor(Math.random() * 16).toString(16);
+  }
+  return out;
+}
+
 export function uid(prefix = ''): string {
-  return prefix + randomBytes(9).toString('hex');
+  return prefix + randomHex(9);
 }
 
 export function nowIso(): string {
@@ -18,15 +33,13 @@ export function nowIso(): string {
 }
 
 export function randomCode(len = 6): string {
-  return String(randomInt(0, Math.pow(10, len))).padStart(len, '0');
-}
-
-export function sha256(input: string): string {
-  return createHash('sha256').update(input).digest('hex');
-}
-
-export function hmacSha256(secret: string, data: string): string {
-  return createHash('sha256').update(secret + data).digest('hex');
+  const c = globalThis.crypto;
+  if (c && typeof c.getRandomValues === 'function') {
+    const arr = new Uint8Array(len);
+    c.getRandomValues(arr);
+    return Array.from(arr, (b) => String(b % 10)).join('');
+  }
+  return String(Math.floor(Math.random() * Math.pow(10, len))).padStart(len, '0');
 }
 
 // ---------------------------------------------------------------- dates ----

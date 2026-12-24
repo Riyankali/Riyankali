@@ -242,13 +242,20 @@ export function isSafeOrigin(req: Request): boolean {
   try {
     const host = new URL(origin).host;
     const allowed = [new URL(config.appUrl).host];
+    // Same-origin requests are always safe, whatever host the site is
+    // reached on (localhost, 127.0.0.1, a LAN IP, a preview URL, ...).
+    const selfHost = req.headers.get('host');
+    if (selfHost) allowed.push(selfHost);
+    const loopback = (value: string) => {
+      const name = value.split(':')[0].replace(/^\[|\]$/g, '');
+      return name === 'localhost' || name === '127.0.0.1' || name === '::1';
+    };
     return (
       allowed.includes(host) ||
+      loopback(host) ||
       host.endsWith('.e2b.app') ||
       host.endsWith('.vercel.app') ||
-      host.endsWith('.vercel.dev') ||
-      host === 'localhost' ||
-      host.startsWith('localhost:')
+      host.endsWith('.vercel.dev')
     );
   } catch {
     return false;
