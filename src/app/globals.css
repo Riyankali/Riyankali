@@ -1,0 +1,202 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --font-display: 'Outfit Variable', 'Outfit', system-ui, sans-serif;
+  --font-body: 'Space Grotesk Variable', 'Space Grotesk', system-ui, sans-serif;
+  --gt-green: #22c55e;
+  --gt-bright: #4ade80;
+  --gt-neon: #86efac;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: #04070a;
+  color: #e7f5ec;
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-display);
+  letter-spacing: -0.02em;
+}
+
+::selection {
+  background: rgba(34, 197, 94, 0.35);
+  color: #ffffff;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: #04070a;
+}
+::-webkit-scrollbar-thumb {
+  background: #1c2f24;
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #22c55e;
+}
+
+@layer components {
+  .section {
+    @apply relative px-5 sm:px-8 lg:px-12 py-20 sm:py-24 lg:py-28 mx-auto w-full max-w-7xl;
+  }
+
+  .eyebrow {
+    @apply inline-flex items-center gap-2 rounded-full border border-turf-line bg-turf-panel/70 px-4 py-1.5 text-[11px] font-semibold uppercase tracking-[0.22em] text-turf-bright;
+  }
+
+  .h-display {
+    @apply font-display font-extrabold leading-[0.95] tracking-tight text-white;
+  }
+
+  .lead {
+    @apply text-base sm:text-lg text-white/65 leading-relaxed;
+  }
+
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-full font-semibold transition-all duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-turf-bright/70 disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+  .btn-primary {
+    @apply btn bg-turf-green text-black px-7 py-3.5 text-sm shadow-glow hover:bg-turf-bright hover:-translate-y-0.5 active:translate-y-0;
+  }
+  .btn-ghost {
+    @apply btn border border-turf-line bg-white/[0.03] text-white px-7 py-3.5 text-sm hover:border-turf-green/60 hover:bg-turf-green/10 hover:-translate-y-0.5;
+  }
+  .btn-sm {
+    @apply px-4 py-2 text-xs;
+  }
+
+  .glass {
+    @apply rounded-2xl border border-turf-line bg-turf-panel/70 backdrop-blur-xl;
+  }
+
+  .card {
+    @apply rounded-2xl border border-turf-line bg-turf-card/80 p-6 transition-all duration-300;
+  }
+  .card-hover {
+    @apply hover:border-turf-green/50 hover:shadow-glow hover:-translate-y-1;
+  }
+
+  .input {
+    @apply w-full rounded-xl border border-turf-line bg-black/50 px-4 py-3 text-sm text-white placeholder:text-white/30 outline-none transition focus:border-turf-green/70 focus:ring-2 focus:ring-turf-green/20;
+  }
+  .label {
+    @apply mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.16em] text-white/55;
+  }
+
+  .badge {
+    @apply inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-bold uppercase tracking-wider;
+  }
+  .badge-pending { @apply bg-amber-400/15 text-amber-300 border border-amber-400/30; }
+  .badge-confirmed { @apply bg-emerald-400/15 text-emerald-300 border border-emerald-400/30; }
+  .badge-rejected { @apply bg-rose-400/15 text-rose-300 border border-rose-400/30; }
+  .badge-cancelled { @apply bg-slate-400/15 text-slate-300 border border-slate-400/30; }
+  .badge-expired { @apply bg-zinc-400/15 text-zinc-400 border border-zinc-400/30; }
+  .badge-paid { @apply bg-emerald-400/15 text-emerald-300 border border-emerald-400/30; }
+  .badge-failed { @apply bg-rose-400/15 text-rose-300 border border-rose-400/30; }
+
+  .text-gradient {
+    @apply bg-clip-text text-transparent bg-gradient-to-r from-turf-bright via-turf-neon to-white;
+  }
+
+  .grid-overlay {
+    background-image:
+      linear-gradient(rgba(34, 197, 94, 0.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(34, 197, 94, 0.05) 1px, transparent 1px);
+    background-size: 60px 60px;
+  }
+
+  .table-base {
+    @apply w-full text-left text-sm;
+  }
+  .table-base thead th {
+    @apply whitespace-nowrap border-b border-turf-line px-4 py-3 text-[11px] font-semibold uppercase tracking-[0.14em] text-white/45;
+  }
+  .table-base tbody td {
+    @apply border-b border-turf-line/60 px-4 py-3 align-middle text-white/80;
+  }
+  .table-base tbody tr:hover {
+    background: rgba(34, 197, 94, 0.04);
+  }
+}
+
+/* ---------------------------------------------------------- decorations --- */
+
+.grain::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.35;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.25'/%3E%3C/svg%3E");
+}
+
+.floodlight {
+  position: absolute;
+  width: 46vw;
+  height: 46vw;
+  border-radius: 9999px;
+  filter: blur(70px);
+  opacity: 0.35;
+  pointer-events: none;
+}
+
+.spotlight-beam {
+  position: absolute;
+  top: -20%;
+  width: 1px;
+  height: 140%;
+  background: linear-gradient(to bottom, rgba(134, 239, 172, 0.55), transparent 70%);
+  transform-origin: top center;
+  pointer-events: none;
+}
+
+.hero-vignette {
+  background:
+    radial-gradient(ellipse 80% 60% at 50% 0%, rgba(34, 197, 94, 0.16), transparent 60%),
+    linear-gradient(to bottom, rgba(4, 7, 10, 0.35) 0%, rgba(4, 7, 10, 0.72) 55%, #04070a 100%);
+}
+
+.ticket-edge {
+  background-image: linear-gradient(90deg, rgba(34,197,94,.4) 0 8px, transparent 8px);
+  background-size: 16px 100%;
+  background-repeat: repeat-x;
+}
+
+/* ------------------------------------------------------------- print ------ */
+
+@media print {
+  body {
+    background: #fff !important;
+    color: #000 !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .print-area {
+    color: #000 !important;
+    background: #fff !important;
+    border-color: #ddd !important;
+  }
+  .print-area * {
+    color: #000 !important;
+    border-color: #ddd !important;
+    background: transparent !important;
+    box-shadow: none !important;
+  }
+}
