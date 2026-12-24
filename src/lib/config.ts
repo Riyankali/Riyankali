@@ -19,7 +19,7 @@ export const config = {
   sessionCookieName: 'gt_admin_session',
   sessionTtlHours: 12,
   /** Authorised owner WhatsApp number, exactly as configured (digits only). */
-  ownerWhatsappNumber: digitsOnly(env('OWNER_WHATSAPP_NUMBER', '919353397662')),
+  ownerWhatsappNumber: digitsOnly(env('OWNER_WHATSAPP_NUMBER', '919353397622')),
 
   db: {
     driver: env('DATABASE_DRIVER', 'sqlite').toLowerCase() as 'sqlite' | 'postgres',
@@ -83,8 +83,8 @@ export function publicConfig() {
     appUrl: config.appUrl,
     business: {
       name: 'GULLY TURF GKL',
-      phoneDisplay: '+91 93533 97662',
-      phoneRaw: '919353397662',
+      phoneDisplay: '+91 93533 97622',
+      phoneRaw: '919353397622',
       instagram: 'gullyturf.gkl01',
       instagramUrl: 'https://instagram.com/gullyturf.gkl01',
       mapsQuery: 'G. H Function Hall, Hyderabad Road, Gurmitkal, Karnataka 585214',

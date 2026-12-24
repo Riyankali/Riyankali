@@ -567,6 +567,12 @@ export function BookingWizard({ settings, today }: { settings: Settings; today: 
                     ['Starting time', formatTime12(slot.start_time)],
                     ['Ending time', formatTime12(endTime)],
                     ['Duration', '1 Hour'],
+                    [
+                      'Session',
+                      timeInRange(slot.start_time, settings.timing.morning_start, settings.timing.morning_end)
+                        ? 'Morning'
+                        : 'Night',
+                    ],
                     ['Players', String(form.players)],
                     ['Name', form.name],
                     ['Mobile', `+91 ${normalizeMobile(form.mobile)}`],
@@ -650,6 +656,7 @@ export function BookingWizard({ settings, today }: { settings: Settings; today: 
                 {[
                   [CalendarDays, 'Date', formatDateLabel(booking.booking_date)],
                   [Clock3, 'Time', `${formatTime12(booking.start_time)} – ${formatTime12(booking.end_time)}`],
+                  [Sun, 'Session', booking.session === 'MORNING' ? 'Morning' : 'Night'],
                   [Users, 'Players', String(booking.players)],
                   [Wallet, 'Amount', `${inr(booking.amount)} · ${booking.payment_method === 'online' ? 'Pay Online' : 'Pay at Turf'}`],
                 ].map(([icon, label, value]) => {

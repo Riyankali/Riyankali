@@ -11,6 +11,8 @@ export type BookingStatus =
 
 export type PaymentStatus = 'PENDING' | 'PAID' | 'FAILED' | 'REFUNDED';
 export type PaymentMethod = 'online' | 'turf';
+export type Session = 'MORNING' | 'NIGHT';
+export type ConfirmationMethod = 'WHATSAPP_DONE' | 'ADMIN';
 export type SlotSource = 'auto' | 'manual' | 'override';
 export type MessageDirection = 'outbound' | 'inbound';
 export type MessageStatus = 'pending' | 'sent' | 'delivered' | 'failed' | 'simulated';
@@ -27,11 +29,13 @@ export interface Booking {
   end_time: string; // HH:MM (24h)
   duration_minutes: number;
   amount: number; // INR
+  session: Session;
   payment_method: PaymentMethod;
   payment_status: PaymentStatus;
   status: BookingStatus;
-  owner_approval_time: string | null;
+  confirmed_at: string | null;
   decided_by: string | null;
+  confirmation_method: ConfirmationMethod | null;
   rejection_reason: string | null;
   expires_at: string | null;
   notes: string | null;

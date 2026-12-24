@@ -43,10 +43,12 @@ create table if not exists public.bookings (
   end_time           text not null,
   duration_minutes   integer not null default 60,
   amount             integer not null,
+  session            text not null default 'NIGHT',   -- MORNING | NIGHT
+  confirmation_method text,                            -- WHATSAPP_DONE | ADMIN
   payment_method     text not null default 'turf',
   payment_status     text not null default 'PENDING',
   status             text not null default 'PENDING',
-  owner_approval_time text,
+  confirmed_at text,
   decided_by         text,
   rejection_reason   text,
   expires_at         text,
@@ -143,6 +145,15 @@ create table if not exists public.counters (
   value integer not null
 );
 
+-- ------------------------------------------------- processed_webhook_events --
+-- Idempotency: Meta retries webhook deliveries, so each message id is
+-- recorded here and acted on exactly once.
+create table if not exists public.processed_webhook_events (
+  id         text primary key,
+  channel    text not null default 'whatsapp',
+  created_at text not null
+);
+
 -- --------------------------------------------------------- admin_sessions ---
 create table if not exists public.admin_sessions (
   token        text primary key,
@@ -226,7 +237,8 @@ declare t text;
 begin
   foreach t in array array[
     'customers','admin_users','bookings','payments','whatsapp_messages',
-    'approval_logs','admin_sessions','password_resets','admin_activity_logs'
+    'approval_logs','admin_sessions','password_resets','admin_activity_logs',
+    'processed_webhook_events'
   ]
   loop
     execute format('drop policy if exists %I on public.%I', t || '_admin_all', t);
@@ -243,11 +255,11 @@ on conflict (key) do nothing;
 
 insert into public.turf_settings (key, value, updated_at, updated_by) values
   ('pricing',  '{"morning":350,"night":550}', now(), 'system'),
-  ('timing',   '{"morning_start":"05:00","morning_end":"12:00","night_start":"16:00","night_end":"00:00","slot_duration_minutes":60,"slot_interval_minutes":60}', now(), 'system'),
+  ('timing',   '{"morning_start":"09:00","morning_end":"12:00","night_start":"12:00","night_end":"23:00","slot_duration_minutes":60,"slot_interval_minutes":60}', now(), 'system'),
   ('booking',  '{"max_days_ahead":30,"pending_expiry_minutes":20,"min_players":1,"max_players":22,"require_players":true,"allow_past_day_booking":false}', now(), 'system'),
   -- Owner number exactly as configured via OWNER_WHATSAPP_NUMBER (digits only).
-  ('owner',    '{"whatsapp_number":"9353397662"}', now(), 'system'),
-  ('business', '{"name":"GULLY TURF GKL","tagline":"Play. Practice. Perform.","phone":"+91 93533 97662","phone_raw":"919353397662","instagram":"gullyturf.gkl01","instagram_url":"https://instagram.com/gullyturf.gkl01","address_line1":"Opposite G. H Function Hall","address_line2":"Hyderabad Road, Gurmitkal","address_line3":"Karnataka","city":"Gurmitkal","pincode":"585214","maps_query":"G. H Function Hall, Hyderabad Road, Gurmitkal, Karnataka 585214","maps_embed_url":"https://www.google.com/maps?q=G.%20H%20Function%20Hall%2C%20Hyderabad%20Road%2C%20Gurmitkal%2C%20Karnataka%20585214&output=embed","email":"bookings@gullyturf.in"}', now(), 'system'),
+  ('owner',    '{"whatsapp_number":"9353397622"}', now(), 'system'),
+  ('business', '{"name":"GULLY TURF GKL","tagline":"Play. Practice. Perform.","phone":"+91 93533 97622","phone_raw":"919353397622","instagram":"gullyturf.gkl01","instagram_url":"https://instagram.com/gullyturf.gkl01","address_line1":"Opposite G. H Function Hall","address_line2":"Hyderabad Road, Gurmitkal","address_line3":"Karnataka","city":"Gurmitkal","pincode":"585214","maps_query":"G. H Function Hall, Hyderabad Road, Gurmitkal, Karnataka 585214","maps_embed_url":"https://www.google.com/maps?q=G.%20H%20Function%20Hall%2C%20Hyderabad%20Road%2C%20Gurmitkal%2C%20Karnataka%20585214&output=embed","email":"bookings@gullyturf.in"}', now(), 'system'),
   ('payment',  '{"online_enabled":true,"pay_at_turf_enabled":true,"currency":"INR","test_mode":true}', now(), 'system'),
   ('notifications','{"customer_confirmation_enabled":true,"customer_rejection_enabled":true,"owner_notification_enabled":true,"expiry_notification_enabled":true,"expiry_minutes_before":15}', now(), 'system')
 on conflict (key) do nothing;

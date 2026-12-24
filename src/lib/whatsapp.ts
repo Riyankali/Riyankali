@@ -42,6 +42,7 @@ export function buildOwnerNotification(b: Booking): string {
     `Starting Time: ${formatTime12(b.start_time)}`,
     `Ending Time: ${formatTime12(b.end_time)}`,
     'Duration: 1 Hour',
+    `Session: ${b.session === 'MORNING' ? 'Morning' : 'Night'}`,
     `Amount: ₹${b.amount}`,
     `Payment Method: ${b.payment_method === 'online' ? 'Pay Online' : 'Pay at Turf'}`,
     'Status: PENDING APPROVAL.',
@@ -71,6 +72,7 @@ export function buildCustomerConfirmation(b: Booking): string {
     `${E.alarm} Starting Time: ${formatTime12(b.start_time)}`,
     `${E.alarm} Ending Time: ${formatTime12(b.end_time)}`,
     `${E.hourglass} Duration: 1 Hour`,
+    `${E.sun} Session: ${b.session === 'MORNING' ? 'Morning' : 'Night'}`,
     `${E.money} Total Amount: ₹${b.amount}`,
     `${E.card} Payment Status: ${
       b.payment_status === 'PAID'
@@ -111,7 +113,7 @@ export function buildCustomerRejection(b: Booking, reason: string | null): strin
     '',
     'The slot has been released. You are welcome to book another slot.',
     '',
-    'Questions? Call / WhatsApp us on +91 93533 97662.',
+    'Questions? Call / WhatsApp us on +91 93533 97622.',
     '',
     '– Gully Turf GKL',
   ];
@@ -444,6 +446,40 @@ export async function handleOwnerMessage(
     const pending = await db.all<Booking>(
       `SELECT * FROM bookings WHERE status = 'PENDING' ORDER BY created_at ASC LIMIT 20`,
     );
+    const isApproveCmd =
+      command === 'DONE' || command === 'APPROVE' || command === 'CONFIRM' || command === 'YES';
+    // Spec: a bare DONE confirms the booking when exactly one request is
+    // pending; with multiple requests the owner must disambiguate.
+    if (isApproveCmd && pending.length === 1) {
+      const { approveBooking } = await import('./bookings');
+      const only = pending[0];
+      const result = await approveBooking(only.id, 'owner_whatsapp', from);
+      if (result.reason === 'already_confirmed') {
+        return {
+          handled: true,
+          action: 'STATUS',
+          bookingId: only.id,
+          duplicate: true,
+          reply: `${E.info} Booking ${only.id} is already CONFIRMED. No changes made.`,
+        };
+      }
+      if (!result.ok) {
+        const message =
+          result.reason === 'slot_taken'
+            ? `${E.warning} Booking ${only.id} could not be confirmed because the slot is now taken by another booking.`
+            : `${E.warning} Booking ${only.id} is ${only.status} and cannot be approved.`;
+        return { handled: true, action: 'STATUS', bookingId: only.id, reply: message };
+      }
+      const fresh = result.booking!;
+      await sendCustomerConfirmation(fresh);
+      await sendOwnerAck(fresh, 'APPROVED');
+      return {
+        handled: true,
+        action: 'APPROVED',
+        bookingId: fresh.id,
+        reply: buildOwnerAck(fresh, 'APPROVED'),
+      };
+    }
     return {
       handled: true,
       action: 'HELP',

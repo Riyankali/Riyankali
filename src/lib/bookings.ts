@@ -3,13 +3,15 @@
 // ============================================================================
 import { getDb, type Db } from './db';
 import { getSettings } from './settings';
-import { ensureSlotsForDate, getSlotsForDate, priceForTime } from './slots';
+import { ensureSlotsForDate, getSlotsForDate, priceForTime, pricingLabel } from './slots';
 import type {
   AdminStats,
   Booking,
   BookingStatus,
+  ConfirmationMethod,
   PaymentStatus,
   PaymentMethod,
+  Session,
 } from './types';
 import {
   addDaysYmd,
@@ -149,6 +151,8 @@ export async function createBooking(input: CreateBookingInput): Promise<CreateBo
   const duration = settings.timing.slot_duration_minutes || 60;
   const end = addHoursToTime(slot.start_time, duration / 60);
   const amount = priceForTime(settings, slot.start_time);
+  const session: Session =
+    pricingLabel(settings, slot.start_time) === 'morning' ? 'MORNING' : 'NIGHT';
   const now = nowIso();
   const expiresAt = new Date(Date.now() + settings.booking.pending_expiry_minutes * 60_000).toISOString();
 
@@ -196,9 +200,9 @@ export async function createBooking(input: CreateBookingInput): Promise<CreateBo
       await tx.run(
         `INSERT INTO bookings (
            id, customer_id, customer_name, customer_mobile, customer_email, players,
-           booking_date, start_time, end_time, duration_minutes, amount,
+           booking_date, start_time, end_time, duration_minutes, amount, session,
            payment_method, payment_status, status, expires_at, notes, created_at, updated_at
-         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'PENDING', 'PENDING', ?, ?, ?, ?)`,
+         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'PENDING', 'PENDING', ?, ?, ?, ?)`,
         [
           bookingId,
           customer?.id ?? null,
@@ -211,6 +215,7 @@ export async function createBooking(input: CreateBookingInput): Promise<CreateBo
           end,
           duration,
           amount,
+          session,
           input.paymentMethod,
           expiresAt,
           input.notes ?? null,
@@ -333,6 +338,7 @@ export interface TransitionResult {
     | 'not_pending'
     | 'already_confirmed'
     | 'already_rejected'
+    | 'already_cancelled'
     | 'slot_taken'
     | 'invalid';
   booking?: Booking;
@@ -376,11 +382,13 @@ export async function approveBooking(
     );
     if (clash) return { ok: false as const, reason: 'slot_taken' as const, booking };
 
+    const method: ConfirmationMethod = actor === 'owner_whatsapp' ? 'WHATSAPP_DONE' : 'ADMIN';
     await tx.run(
       `UPDATE bookings
-          SET status = 'CONFIRMED', owner_approval_time = ?, decided_by = ?, updated_at = ?
+          SET status = 'CONFIRMED', confirmed_at = ?, decided_by = ?,
+              confirmation_method = ?, updated_at = ?
         WHERE id = ?`,
-      [now, actor, now, id],
+      [now, actor, method, now, id],
     );
     await logAction(tx, id, 'APPROVE', actor, detail, null);
     return { ok: true as const, booking: { ...booking, status: 'CONFIRMED' as const } };
@@ -405,15 +413,17 @@ export async function rejectBooking(
     if (booking.status === 'REJECTED') {
       return { ok: true as const, reason: 'already_rejected' as const, booking };
     }
-    if (booking.status === 'CANCELLED' || booking.status === 'EXPIRED') {
+    // Only PENDING bookings can be rejected; a CONFIRMED booking is
+    // withdrawn via cancelBooking instead.
+    if (booking.status !== 'PENDING') {
       return { ok: false as const, reason: 'not_pending' as const, booking };
     }
     await tx.run(
       `UPDATE bookings
-          SET status = 'REJECTED', owner_approval_time = ?, decided_by = ?,
+          SET status = 'REJECTED', confirmed_at = NULL, decided_by = ?,
               rejection_reason = ?, updated_at = ?
         WHERE id = ?`,
-      [now, actor, reason, now, id],
+      [actor, reason, now, id],
     );
     await logAction(tx, id, 'REJECT', actor, detail, reason);
     return { ok: true as const, booking: { ...booking, status: 'REJECTED' as const } };
@@ -433,7 +443,9 @@ export async function cancelBooking(
   const result = await db.withTransaction(async (tx) => {
     const booking = await tx.get<Booking>('SELECT * FROM bookings WHERE id = ?', [id]);
     if (!booking) return { ok: false as const, reason: 'not_found' as const };
-    if (booking.status === 'CANCELLED') return { ok: true as const, booking };
+    if (booking.status === 'CANCELLED') {
+      return { ok: true as const, reason: 'already_cancelled' as const, booking };
+    }
     await tx.run(
       `UPDATE bookings SET status = 'CANCELLED', decided_by = ?, rejection_reason = ?, updated_at = ?
         WHERE id = ?`,

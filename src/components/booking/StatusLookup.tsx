@@ -30,7 +30,7 @@ interface StatusData {
   amount_label: string;
   payment_method_label: string;
   payment_status: string;
-  owner_approval_time: string | null;
+  confirmed_at: string | null;
   rejection_reason: string | null;
   created_at: string;
   history: Array<{ action: string; actor: string; notes: string | null; at: string }>;
@@ -82,7 +82,7 @@ function StatusBody() {
   const [error, setError] = useState<string | null>(null);
   const [data, setData] = useState<StatusData | null>(null);
   const [showHistory, setShowHistory] = useState(false);
-  const [ownerNumber, setOwnerNumber] = useState('919353397662');
+  const [ownerNumber, setOwnerNumber] = useState('919353397622');
 
   useEffect(() => {
     fetch('/api/settings/public')

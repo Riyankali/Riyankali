@@ -289,7 +289,7 @@ export function WhatsAppTab() {
           </p>
           <div className="mt-4 grid gap-3">
             <Field label="From (WhatsApp number)">
-              <input className={inputCls} value={simFrom} onChange={(e) => setSimFrom(e.target.value)} placeholder="9353397662" />
+              <input className={inputCls} value={simFrom} onChange={(e) => setSimFrom(e.target.value)} placeholder="9353397622" />
             </Field>
             <Field label="Message">
               <input

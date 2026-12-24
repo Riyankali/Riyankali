@@ -27,4 +27,5 @@ export const E = {
   tada: String.fromCodePoint(0x1f38a), // 🌻
   phone: String.fromCodePoint(0x1f4de), // 📞
   sparkles: String.fromCodePoint(0x2728), // ✨
+  sun: String.fromCodePoint(0x2600, 0xfe0f), // ☀️
 };

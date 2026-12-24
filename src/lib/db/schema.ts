@@ -44,10 +44,12 @@ function ddl(dialect: 'sqlite' | 'postgres'): string[] {
       end_time TEXT NOT NULL,
       duration_minutes INTEGER NOT NULL DEFAULT 60,
       amount INTEGER NOT NULL,
+      session TEXT NOT NULL DEFAULT 'NIGHT',
+      confirmation_method TEXT,
       payment_method TEXT NOT NULL DEFAULT 'turf',
       payment_status TEXT NOT NULL DEFAULT 'PENDING',
       status TEXT NOT NULL DEFAULT 'PENDING',
-      owner_approval_time TEXT,
+      confirmed_at TEXT,
       decided_by TEXT,
       rejection_reason TEXT,
       expires_at TEXT,
@@ -133,6 +135,13 @@ function ddl(dialect: 'sqlite' | 'postgres'): string[] {
       updated_by TEXT
     )`,
 
+    // Idempotency for Meta webhook retries: a message id is processed once.
+    `CREATE TABLE IF NOT EXISTS processed_webhook_events (
+      id TEXT PRIMARY KEY,
+      channel TEXT NOT NULL DEFAULT 'whatsapp',
+      created_at TEXT NOT NULL
+    )`,
+
     `CREATE TABLE IF NOT EXISTS counters (
       key TEXT PRIMARY KEY,
       value INTEGER NOT NULL
@@ -170,11 +179,14 @@ function ddl(dialect: 'sqlite' | 'postgres'): string[] {
 
 export const DEFAULT_SETTINGS = {
   pricing: { morning: 350, night: 550 },
+  // Operating hours 09:00-23:00, one 1-hour slot per hour.
+  // morning_* / night_* are the pricing windows; together they cover the
+  // whole operating day so slots run continuously 09:00 to 22:00.
   timing: {
-    morning_start: '05:00',
+    morning_start: '09:00',
     morning_end: '12:00',
-    night_start: '16:00',
-    night_end: '00:00',
+    night_start: '12:00',
+    night_end: '23:00',
     slot_duration_minutes: 60,
     slot_interval_minutes: 60,
   },
@@ -190,8 +202,8 @@ export const DEFAULT_SETTINGS = {
   business: {
     name: 'GULLY TURF GKL',
     tagline: 'Play. Practice. Perform.',
-    phone: '+91 93533 97662',
-    phone_raw: '919353397662',
+    phone: '+91 93533 97622',
+    phone_raw: '919353397622',
     instagram: 'gullyturf.gkl01',
     instagram_url: 'https://instagram.com/gullyturf.gkl01',
     address_line1: 'Opposite G. H Function Hall',
@@ -248,6 +260,24 @@ export async function applySchema(db: Db): Promise<void> {
   }
 
   const now = new Date().toISOString();
+
+  // Add columns introduced after the first release (SQLite has no
+  // "ADD COLUMN IF NOT EXISTS", so inspect the table first).
+  const columns = await db.all<{ name?: string; column_name?: string }>(
+    db.dialect === 'postgres'
+      ? "SELECT column_name FROM information_schema.columns WHERE table_name = 'bookings'"
+      : 'PRAGMA table_info(bookings)',
+  );
+  const bookingColumns = new Set(columns.map((c) => c.name ?? c.column_name ?? ''));
+  if (!bookingColumns.has('session')) {
+    await db.exec(`ALTER TABLE bookings ADD COLUMN session TEXT NOT NULL DEFAULT 'NIGHT'`);
+  }
+  if (!bookingColumns.has('confirmation_method')) {
+    await db.exec('ALTER TABLE bookings ADD COLUMN confirmation_method TEXT');
+  }
+  if (bookingColumns.has('owner_approval_time') && !bookingColumns.has('confirmed_at')) {
+    await db.exec('ALTER TABLE bookings RENAME COLUMN owner_approval_time TO confirmed_at');
+  }
 
   // Migrate legacy randomly-generated slot ids to the deterministic
   // slot_YYYYMMDD_HHMM form so a slot id survives restarts / DB resets.

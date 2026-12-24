@@ -71,19 +71,28 @@ export async function PATCH(req: Request, { params }: { params: { id: string } }
     case 'approve': {
       const res = await approveAndNotify(booking.id, 'admin', adminName);
       if (!res.ok) return error(`Cannot approve: ${res.reason}`, 409);
-      result = res.booking;
+      result =
+        res.reason === 'already_confirmed'
+          ? { booking: res.booking, duplicate: true }
+          : res.booking;
       break;
     }
     case 'reject': {
       const res = await rejectAndNotify(booking.id, 'admin', adminName, data.reason ?? null);
       if (!res.ok) return error(`Cannot reject: ${res.reason}`, 409);
-      result = res.booking;
+      result =
+        res.reason === 'already_rejected'
+          ? { booking: res.booking, duplicate: true }
+          : res.booking;
       break;
     }
     case 'cancel': {
       const res = await cancelAndNotify(booking.id, 'admin', adminName, data.reason ?? null);
       if (!res.ok) return error(`Cannot cancel: ${res.reason}`, 409);
-      result = res.booking;
+      result =
+        res.reason === 'already_cancelled'
+          ? { booking: res.booking, duplicate: true }
+          : res.booking;
       break;
     }
     case 'edit': {

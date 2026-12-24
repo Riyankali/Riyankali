@@ -63,7 +63,7 @@ export async function rejectAndNotify(
   reason: string | null,
 ): Promise<TransitionResult> {
   const result = await rejectBooking(id, actor, detail, reason);
-  if (result.ok && result.booking) {
+  if (result.ok && result.booking && result.reason !== 'already_rejected') {
     try {
       await sendCustomerRejection(result.booking, reason);
     } catch (err) {

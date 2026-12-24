@@ -1,6 +1,7 @@
 import { createHmac } from 'crypto';
 import { error, json } from '@/lib/api';
 import { config } from '@/lib/config';
+import { getDb } from '@/lib/db';
 import { getWhatsappRuntime } from '@/lib/settings';
 import { handleOwnerMessage, sendMessage } from '@/lib/whatsapp';
 import { normalizeWhatsappNumber } from '@/lib/utils';
@@ -46,7 +47,18 @@ export async function POST(req: Request) {
       return error('Invalid JSON.');
     }
     const messages = payload.entry?.[0]?.changes?.[0]?.value?.messages ?? [];
+    const db = await getDb();
     for (const message of messages) {
+      // Meta retries webhooks; a message id must only ever be acted on once.
+      const eventId = String(message.id ?? '');
+      if (eventId) {
+        const inserted = await db.run(
+          `INSERT INTO processed_webhook_events (id, channel, created_at)
+           VALUES (?, 'whatsapp', ?) ON CONFLICT(id) DO NOTHING`,
+          [eventId, new Date().toISOString()],
+        );
+        if (inserted.changes === 0) continue;
+      }
       const from = normalizeWhatsappNumber(String(message.from ?? ''));
       const type = String(message.type ?? '');
       let text = '';

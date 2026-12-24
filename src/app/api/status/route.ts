@@ -43,7 +43,7 @@ export async function POST(req: Request) {
       payment_method: booking.payment_method,
       payment_method_label: booking.payment_method === 'online' ? 'Pay Online' : 'Pay at Turf',
       payment_status: booking.payment_status,
-      owner_approval_time: booking.owner_approval_time,
+      confirmed_at: booking.confirmed_at,
       rejection_reason: booking.rejection_reason,
       created_at: booking.created_at,
       notes: booking.notes,
