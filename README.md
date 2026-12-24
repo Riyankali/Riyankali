@@ -195,7 +195,17 @@ the app runs fully without keys.
 7. Pending request left unapproved      → EXPIRED after the window, slot released
 8. Online payment                       → PAID only after server-side verification
 9. Wrong sender / bad command           → ignored or instructed, nothing changes
+10. Page opened before a restart/DB reset → the same slot id still resolves
 ```
+
+### Slot identity (important)
+
+Slot ids are **deterministic**: `slot_YYYYMMDD_HHMM` (e.g. `slot_20261225_0700`).
+They do not change across restarts, deploys or database resets, so a customer
+who loaded the slot list a minute ago can always complete the booking. Existing
+databases created with older random ids are migrated automatically on startup,
+and `createBooking` also falls back to matching on `(booking_date, start_time)`
+if an id is ever unknown.
 
 ---
 
