@@ -1,0 +1,8 @@
+# Runtime deps for the ZeroGPU / transformers variant of the demo.
+# gradio, spaces and huggingface_hub are preinstalled by the Space image — do not pin them here.
+transformers==4.57.3
+accelerate>=1.6.0
+bitsandbytes>=0.48.0
+sentencepiece
+protobuf
+openai>=1.60.0
