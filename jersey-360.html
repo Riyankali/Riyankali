@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Golden Warriors — 360° Jersey Viewer</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    font-family: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+    background: radial-gradient(1200px 800px at 50% 30%, #1c2f55 0%, #101c33 55%, #0a1322 100%);
+    color: #f3e9cf;
+    display: flex; flex-direction: column; align-items: center;
+    min-height: 100vh; padding: 20px 16px 28px;
+  }
+  header { text-align: center; margin-bottom: 6px; }
+  h1 {
+    font-size: clamp(22px, 4vw, 34px); letter-spacing: 2px; font-weight: 800;
+    background: linear-gradient(90deg, #F6D365, #D4AF37, #F6D365);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .sub { color: #9fb3d9; font-size: clamp(12px, 2vw, 15px); margin-top: 4px; letter-spacing: 1px; }
+
+  #stage {
+    position: relative; width: min(920px, 96vw); margin-top: 14px;
+    border-radius: 18px; overflow: hidden;
+    background: linear-gradient(180deg, #dfe4ec 0%, #c9d1dd 100%);
+    box-shadow: 0 24px 60px rgba(0,0,0,.55), inset 0 0 0 1px rgba(212,175,55,.5);
+    cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none;
+  }
+  #stage.dragging { cursor: grabbing; }
+  #jersey {
+    display: block; width: 100%; height: min(62vh, 620px); object-fit: contain;
+    pointer-events: none; transform-origin: center center;
+  }
+  #badge {
+    position: absolute; top: 14px; left: 50%; transform: translateX(-50%);
+    background: rgba(13, 24, 44, .85); color: #F6D365; font-weight: 700;
+    padding: 7px 16px; border-radius: 999px; font-size: 14px; letter-spacing: 1px;
+    border: 1px solid rgba(212,175,55,.7); pointer-events: none; white-space: nowrap;
+  }
+  #hint {
+    position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%);
+    background: rgba(13,24,44,.65); color: #dbe6f7; font-size: 12px;
+    padding: 5px 14px; border-radius: 999px; pointer-events: none; white-space: nowrap;
+  }
+
+  #thumbs { display: flex; gap: 10px; margin-top: 16px; flex-wrap: wrap; justify-content: center; }
+  .thumb {
+    width: 76px; height: 56px; border-radius: 10px; overflow: hidden; padding: 0;
+    background: #101c33; border: 2px solid rgba(212,175,55,.25); cursor: pointer;
+    transition: border-color .18s, transform .18s;
+  }
+  .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
+  .thumb:hover { transform: translateY(-2px); }
+  .thumb.active { border-color: #F6D365; }
+
+  #controls {
+    display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; align-items: center;
+    margin-top: 16px; width: min(920px, 96vw);
+  }
+  button.ctl {
+    background: linear-gradient(180deg, #22365e, #16233f); color: #F6D365;
+    border: 1px solid rgba(212,175,55,.55); border-radius: 10px;
+    padding: 9px 16px; font-size: 14px; font-weight: 600; cursor: pointer;
+    transition: background .15s, transform .1s;
+  }
+  button.ctl:hover { background: linear-gradient(180deg, #2c4472, #1d2f52); }
+  button.ctl:active { transform: scale(.97); }
+  .slider-group { display: flex; align-items: center; gap: 8px; color: #9fb3d9; font-size: 13px; }
+  input[type=range] { accent-color: #D4AF37; width: 120px; }
+  footer { margin-top: 18px; color: #6f84ab; font-size: 12px; text-align: center; }
+  footer a { color: #D4AF37; }
+</style>
+</head>
+<body>
+  <header>
+    <h1>GOLDEN WARRIORS</h1>
+    <div class="sub">360° JERSEY VIEWER — drag to rotate, scroll to zoom</div>
+  </header>
+
+  <div id="stage">
+    <img id="jersey" src="jersey-360/angle-000.png" alt="Golden Warriors jersey rotating view" draggable="false">
+    <div id="badge">Front · 0°</div>
+    <div id="hint">⟲ Drag to spin · Scroll to zoom · ← → keys work too</div>
+  </div>
+
+  <div id="thumbs"></div>
+
+  <div id="controls">
+    <button class="ctl" id="btnFront">Front 0°</button>
+    <button class="ctl" id="btnBack">Back 180°</button>
+    <button class="ctl" id="btnAuto">⏸ Pause rotation</button>
+    <button class="ctl" id="btnReset">Reset view</button>
+    <span class="slider-group">Speed <input type="range" id="speed" min="10" max="120" value="45"></span>
+    <span class="slider-group">Zoom <input type="range" id="zoom" min="100" max="250" value="100"></span>
+  </div>
+
+  <footer>Frames: jersey-360/angle-000.png … angle-300.png (60° steps) · Rotating GIF: <a href="jersey-360.gif">jersey-360.gif</a></footer>
+
+<script>
+  const FRAMES = [
+    { deg: 0,   label: 'Front',          src: 'jersey-360/angle-000.png' },
+    { deg: 60,  label: 'Front-Right ¾',  src: 'jersey-360/angle-060.png' },
+    { deg: 120, label: 'Back-Right ¾',   src: 'jersey-360/angle-120.png' },
+    { deg: 180, label: 'Back',           src: 'jersey-360/angle-180.png' },
+    { deg: 240, label: 'Back-Left ¾',    src: 'jersey-360/angle-240.png' },
+    { deg: 300, label: 'Front-Left ¾',   src: 'jersey-360/angle-300.png' },
+  ];
+  const STEP = 360 / FRAMES.length;
+  const stage = document.getElementById('stage');
+  const img = document.getElementById('jersey');
+  const badge = document.getElementById('badge');
+  const thumbsBox = document.getElementById('thumbs');
+  const zoomRange = document.getElementById('zoom');
+  const speedRange = document.getElementById('speed');
+  const btnAuto = document.getElementById('btnAuto');
+
+  FRAMES.forEach(f => { const i = new Image(); i.src = f.src; });
+
+  const thumbBtns = FRAMES.map((f, i) => {
+    const b = document.createElement('button');
+    b.className = 'thumb' + (i === 0 ? ' active' : '');
+    b.title = f.label + ' · ' + f.deg + '°';
+    b.innerHTML = '<img src="' + f.src + '" alt="' + f.label + '">';
+    b.addEventListener('click', () => animateTo(f.deg));
+    thumbsBox.appendChild(b);
+    return b;
+  });
+
+  let angle = 0;          // continuous degrees, may grow beyond 360
+  let dragging = false;
+  let lastX = 0, lastT = 0, vel = 0;
+  let auto = true;
+  let zoom = 1;
+  let anim = null;        // {from,to,start,dur}
+
+  const norm = a => ((a % 360) + 360) % 360;
+  const nearestTo = target => {
+    let t = norm(target);
+    const base = Math.floor(angle / 360) * 360;
+    const cur = norm(angle);
+    let diff = t - cur;
+    if (diff > 180) diff -= 360;
+    if (diff < -180) diff += 360;
+    return angle + diff;
+  };
+
+  function render() {
+    const idx = ((Math.round(norm(angle) / STEP) % FRAMES.length) + FRAMES.length) % FRAMES.length;
+    const f = FRAMES[idx];
+    if (img.dataset.idx !== String(idx)) {
+      img.dataset.idx = idx;
+      img.src = f.src;
+      thumbBtns.forEach((b, i) => b.classList.toggle('active', i === idx));
+    }
+    badge.textContent = f.label + ' · ' + Math.round(norm(angle)) + '°';
+    img.style.transform = 'scale(' + zoom + ')';
+  }
+
+  function animateTo(deg) {
+    anim = { from: angle, to: nearestTo(deg), start: performance.now(), dur: 550 };
+    vel = 0;
+  }
+
+  let lastNow = performance.now();
+  function loop(now) {
+    const dt = Math.min(0.05, (now - lastNow) / 1000);
+    lastNow = now;
+    if (!dragging) {
+      if (anim) {
+        const t = Math.min(1, (now - anim.start) / anim.dur);
+        const e = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+        angle = anim.from + (anim.to - anim.from) * e;
+        if (t >= 1) anim = null;
+      } else if (Math.abs(vel) > 4) {
+        angle += vel * dt;
+        vel *= Math.exp(-2.2 * dt);
+      } else if (auto) {
+        angle += Number(speedRange.value) * dt;
+      }
+    }
+    render();
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+
+  stage.addEventListener('pointerdown', e => {
+    dragging = true; anim = null; vel = 0;
+    lastX = e.clientX; lastT = performance.now();
+    stage.classList.add('dragging');
+    stage.setPointerCapture(e.pointerId);
+  });
+  stage.addEventListener('pointermove', e => {
+    if (!dragging) return;
+    const now = performance.now();
+    const dx = e.clientX - lastX;
+    const dDeg = dx * 0.35;
+    angle += dDeg;
+    const dt = Math.max(1, now - lastT) / 1000;
+    vel = 0.7 * vel + 0.3 * (dDeg / dt);
+    lastX = e.clientX; lastT = now;
+  });
+  const endDrag = () => { dragging = false; stage.classList.remove('dragging'); };
+  stage.addEventListener('pointerup', endDrag);
+  stage.addEventListener('pointercancel', endDrag);
+
+  stage.addEventListener('wheel', e => {
+    e.preventDefault();
+    zoom = Math.min(2.5, Math.max(1, zoom * (e.deltaY < 0 ? 1.1 : 0.9)));
+    zoomRange.value = Math.round(zoom * 100);
+  }, { passive: false });
+
+  zoomRange.addEventListener('input', () => { zoom = zoomRange.value / 100; });
+  btnAuto.addEventListener('click', () => {
+    auto = !auto;
+    btnAuto.textContent = auto ? '⏸ Pause rotation' : '▶ Auto-rotate';
+  });
+  document.getElementById('btnFront').addEventListener('click', () => animateTo(0));
+  document.getElementById('btnBack').addEventListener('click', () => animateTo(180));
+  document.getElementById('btnReset').addEventListener('click', () => {
+    zoom = 1; zoomRange.value = 100; animateTo(0);
+  });
+  window.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight') animateTo(norm(angle) + STEP);
+    if (e.key === 'ArrowLeft') animateTo(norm(angle) - STEP);
+  });
+
+  render();
+</script>
+</body>
+</html>

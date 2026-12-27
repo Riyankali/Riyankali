@@ -14,6 +14,9 @@ gradient panels, sharp angular geometry).
 | `jersey-back.svg` | Back view vector artwork (print-ready) |
 | `golden-warriors-logo.svg` | Team logo — RCB-style circular lion crest (master vector artwork) |
 | `golden-warriors-logo.png` | Team logo render (transparent background) |
+| `jersey-360.html` | Interactive 360° jersey viewer (drag to rotate, scroll to zoom) |
+| `jersey-360.gif` | Rotating 360° jersey animation |
+| `jersey-360/angle-*.png` | Six 360° frames at 60° steps (000° front → 180° back) |
 
 ## Logo
 
@@ -58,3 +61,12 @@ re-embed its artwork into the jersey SVGs.
 
 The SVG files can be opened in any vector editor (Illustrator, Inkscape, Figma)
 and exported for sublimation printing.
+
+## 360° View
+
+Open `jersey-360.html` in a browser (or serve the repo root with any static
+file server) to spin the jersey through six angles — Front (0°), Front-Right
+¾ (60°), Back-Right ¾ (120°), Back (180°), Back-Left ¾ (240°), Front-Left ¾
+(300°). Supports drag/touch rotation with inertia, auto-rotate with speed
+control, scroll/slider zoom, thumbnail jumps, and arrow-key stepping.
+`jersey-360.gif` is the same rotation as a shareable looping animation.
