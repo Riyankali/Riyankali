@@ -1,0 +1,117 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 720" width="600" height="720">
+  <defs>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#F6D365"/>
+      <stop offset="0.5" stop-color="#D4AF37"/>
+      <stop offset="1" stop-color="#B8860B"/>
+    </linearGradient>
+    <linearGradient id="navy" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#24365E"/>
+      <stop offset="1" stop-color="#16233F"/>
+    </linearGradient>
+    <clipPath id="bodyClip">
+      <path d="M210 60 L150 85 L60 150 L110 260 L165 235 L165 660 L435 660 L435 235 L490 260 L540 150 L450 85 L390 60 L300 78 Z"/>
+    </clipPath>
+    <radialGradient id="crestNavyBg" cx="0.5" cy="0.42" r="0.75">
+      <stop offset="0" stop-color="#24365E"/>
+      <stop offset="1" stop-color="#101C33"/>
+    </radialGradient>
+    <path id="crestTopArc" d="M 70 240 A 170 170 0 0 1 410 240"/>
+    <path id="crestBottomArc" d="M 72 240 A 168 168 0 0 0 408 240"/>
+  </defs>
+
+  <!-- Jersey silhouette -->
+  <path d="M210 60 L150 85 L60 150 L110 260 L165 235 L165 660 L435 660 L435 235 L490 260 L540 150 L450 85 L390 60 L300 78 Z" fill="url(#navy)"/>
+
+  <g clip-path="url(#bodyClip)">
+    <!-- Gold angular shoulder panels -->
+    <polygon points="150,85 300,78 210,60" fill="url(#gold)" opacity="0.95"/>
+    <polygon points="450,85 300,78 390,60" fill="url(#gold)" opacity="0.95"/>
+    <polygon points="60,150 165,235 150,85" fill="url(#gold)" opacity="0.85"/>
+    <polygon points="540,150 435,235 450,85" fill="url(#gold)" opacity="0.85"/>
+
+    <!-- Side angular panels -->
+    <polygon points="165,300 235,380 165,470 165,660 235,660 235,420" fill="url(#gold)" opacity="0.9"/>
+    <polygon points="435,300 365,380 435,470 435,660 365,660 365,420" fill="url(#gold)" opacity="0.9"/>
+    <polygon points="165,470 235,380 200,560 165,660" fill="#0F1A30" opacity="0.8"/>
+    <polygon points="435,470 365,380 400,560 435,660" fill="#0F1A30" opacity="0.8"/>
+
+    <!-- Diagonal gold slashes -->
+    <polygon points="250,520 320,600 280,660 230,580" fill="url(#gold)" opacity="0.8"/>
+    <polygon points="350,520 280,600 320,660 370,580" fill="url(#gold)" opacity="0.8"/>
+
+    <!-- Sleeve cuffs -->
+    <path d="M78 168 L118 252 L140 240 L104 156 Z" fill="url(#gold)"/>
+    <path d="M522 168 L482 252 L460 240 L496 156 Z" fill="url(#gold)"/>
+
+    <!-- Hem band -->
+    <rect x="165" y="640" width="270" height="20" fill="url(#gold)" opacity="0.9"/>
+  </g>
+
+  <!-- Crew collar -->
+  <path d="M210 60 L300 78 L390 60 L390 74 L300 92 L210 74 Z" fill="url(#gold)"/>
+
+  <!-- Player name -->
+  <text x="300" y="215" text-anchor="middle" font-family="Arial Black, Arial, sans-serif" font-size="58" font-weight="900" fill="url(#gold)" letter-spacing="4">RIYAN</text>
+
+  <!-- Player number -->
+  <text x="300" y="395" text-anchor="middle" font-family="Arial Black, Arial, sans-serif" font-size="170" font-weight="900" fill="url(#gold)">07</text>
+
+  <!-- Lion crest logo below number -->
+  <g transform="translate(243,415) scale(0.237)">
+    <!-- Outer gold ring -->
+      <circle cx="240" cy="240" r="232" fill="url(#gold)"/>
+      <!-- Navy badge -->
+      <circle cx="240" cy="240" r="216" fill="url(#crestNavyBg)"/>
+      <!-- Inner thin gold ring -->
+      <circle cx="240" cy="240" r="196" fill="none" stroke="url(#gold)" stroke-width="3"/>
+
+      <!-- Team name curved on top -->
+      <text font-family="Georgia, 'Times New Roman', serif" font-size="34" font-weight="bold" fill="url(#gold)" letter-spacing="3">
+        <textPath href="#crestTopArc" startOffset="50%" text-anchor="middle">GOLDEN WARRIORS</textPath>
+      </text>
+
+      <!-- Bottom text -->
+      <text font-family="Georgia, 'Times New Roman', serif" font-size="24" font-weight="bold" fill="url(#gold)" letter-spacing="8">
+        <textPath href="#crestBottomArc" startOffset="50%" text-anchor="middle">EST · 2025</textPath>
+      </text>
+
+      <!-- Side stars -->
+      <g fill="url(#gold)">
+        <polygon points="52,240 58,254 73,254 61,263 65,277 52,268 39,277 43,263 31,254 46,254"/>
+        <polygon points="428,240 434,254 449,254 437,263 441,277 428,268 415,277 419,263 407,254 422,254"/>
+      </g>
+
+      <!-- ===== Roaring lion head ===== -->
+      <g transform="translate(240,236) scale(1.12)">
+        <!-- Mane (spiky) -->
+        <path fill="url(#gold)" d="M0 -108 L16 -88 L34 -100 L38 -78 L58 -84 L56 -62 L76 -60 L68 -42 L86 -34 L72 -20 L88 -6 L70 4 L82 20 L62 24 L68 42 L48 40 L50 58 L32 50 L30 68 L14 56 L8 72 L-8 72 L-14 56 L-30 68 L-32 50 L-50 58 L-48 40 L-68 42 L-62 24 L-82 20 L-70 4 L-88 -6 L-72 -20 L-86 -34 L-68 -42 L-76 -60 L-56 -62 L-58 -84 L-38 -78 L-34 -100 L-16 -88 Z"/>
+        <!-- Face -->
+        <path fill="#16233F" d="M0 -58 C28 -58 46 -42 48 -18 C49 0 44 18 34 32 C26 44 13 52 0 52 C-13 52 -26 44 -34 32 C-44 18 -49 0 -48 -18 C-46 -42 -28 -58 0 -58 Z"/>
+        <!-- Forehead tuft -->
+        <path fill="url(#gold)" d="M-8 -57 L0 -43 L8 -57 Z"/>
+        <!-- Angry brows slanting down toward center -->
+        <path fill="url(#gold)" d="M-40 -30 L-11 -17 L-9 -27 L-37 -40 Z"/>
+        <path fill="url(#gold)" d="M40 -30 L11 -17 L9 -27 L37 -40 Z"/>
+        <!-- Eyes -->
+        <path fill="#F6D365" d="M-34 -16 L-13 -8 L-14 -1 L-33 -8 Z"/>
+        <path fill="#F6D365" d="M34 -16 L13 -8 L14 -1 L33 -8 Z"/>
+        <!-- Nose and philtrum -->
+        <path fill="url(#gold)" d="M-12 3 L12 3 L7 16 L-7 16 Z"/>
+        <path fill="url(#gold)" d="M-2 16 L2 16 L2 24 L-2 24 Z"/>
+        <!-- Roaring mouth -->
+        <path fill="#0A1424" d="M-20 26 C-10 31 10 31 20 26 C18 40 10 50 0 50 C-10 50 -18 40 -20 26 Z"/>
+        <!-- Fangs -->
+        <path fill="#F6D365" d="M-16 28 L-7 29 L-11 42 Z"/>
+        <path fill="#F6D365" d="M16 28 L7 29 L11 42 Z"/>
+        <!-- Lower teeth -->
+        <path fill="#F6D365" d="M-6 46 L6 46 L4 50 L-4 50 Z"/>
+        <!-- Chin tuft -->
+        <path fill="url(#gold)" d="M-8 52 L0 66 L8 52 L4 48 L-4 48 Z"/>
+      </g>
+  </g>
+
+  <!-- Sleeve text -->
+  <text x="105" y="200" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" font-weight="bold" fill="url(#gold)" transform="rotate(38 105 200)">GW</text>
+  <text x="495" y="200" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" font-weight="bold" fill="url(#gold)" transform="rotate(-38 495 200)">GW</text>
+</svg>
